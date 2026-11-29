@@ -1,9 +1,8 @@
 package constellation
 
 import (
-	"net/http"
-
 	"constellation/lib/middleware"
+	"net/http"
 )
 
 type (
@@ -53,6 +52,7 @@ type Endpoint struct {
 	Handler    HandlerSetup
 	Permission PermissionType
 	Title      string
+	Meta       []middleware.Metadata
 }
 
 var (

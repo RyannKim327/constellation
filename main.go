@@ -2,9 +2,11 @@ package main
 
 import (
 	"embed"
+	"encoding/base64"
 
 	constellation "constellation/lib"
 	"constellation/lib/docs"
+	"constellation/lib/middleware"
 	"constellation/lib/status"
 	api "constellation/src/api"
 	web "constellation/src/web"
@@ -36,5 +38,11 @@ func main() {
 		panic(err)
 	}
 
+	logo, err := StaticFS.ReadFile("static/logo.svg")
+	if err != nil {
+		panic(err)
+	}
+
+	middleware.SetFavicon(base64.StdEncoding.EncodeToString(logo))
 	constellation.StartServer(css)
 }

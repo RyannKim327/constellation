@@ -35,7 +35,7 @@ func NewHandler(css []byte) http.Handler {
 				if handler == nil {
 					handler = forbiddenPage
 				}
-				middleware.WebPage(w, http.StatusForbidden, "403 · Forbidden", handler(request))
+				middleware.WebPage(w, []middleware.Metadata{}, http.StatusForbidden, "403 · Forbidden", handler(request))
 				return
 			}
 
@@ -43,7 +43,7 @@ func NewHandler(css []byte) http.Handler {
 			case endpoint.Handler.Api != nil:
 				endpoint.Handler.Api(request, w)
 			case endpoint.Handler.Web != nil:
-				middleware.WebParser(w, endpoint.Title, endpoint.Handler.Web(request))
+				middleware.WebParser(w, endpoint.Meta, endpoint.Title, endpoint.Handler.Web(request))
 			}
 		})
 	}
@@ -53,7 +53,7 @@ func NewHandler(css []byte) http.Handler {
 		if handler == nil {
 			handler = notFoundPage
 		}
-		middleware.WebPage(w, http.StatusNotFound, "404 · Page Not Found", handler((*Request)(r)))
+		middleware.WebPage(w, []middleware.Metadata{}, http.StatusNotFound, "404 · Page Not Found", handler((*Request)(r)))
 	})
 
 	middleware.SetStylesheet(string(css))

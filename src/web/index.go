@@ -3,6 +3,7 @@ package web
 import (
 	constellation "constellation/lib"
 	"constellation/lib/elements"
+	"constellation/lib/middleware"
 )
 
 var Index = constellation.Endpoint{
@@ -13,6 +14,12 @@ var Index = constellation.Endpoint{
 		Web: handler,
 	},
 	Title: "Welcome to Constellation",
+	Meta: []middleware.Metadata{
+		{
+			Name:    middleware.DESCRIPTION,
+			Content: "A web framework developed in Go Language inspired by NextJs",
+		},
+	},
 }
 
 func handler(r *constellation.Request) string {
