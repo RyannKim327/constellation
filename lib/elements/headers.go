@@ -1,6 +1,6 @@
 package elements
 
-import constellation "constellation/lib"
+import constellation "github.com/RyannKim327/constellation/lib"
 
 func H1(element constellation.WebComponent) string {
 	return render("h1", element)

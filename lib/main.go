@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"os"
 
-	"constellation/lib/middleware"
+	"github.com/RyannKim327/constellation/lib/middleware"
 )
 
 func NewHandler(css []byte) http.Handler {

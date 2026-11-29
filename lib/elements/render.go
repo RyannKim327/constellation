@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	constellation "constellation/lib"
+	constellation "github.com/RyannKim327/constellation/lib"
 )
 
 var voidElements = map[string]bool{

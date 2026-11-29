@@ -1,9 +1,9 @@
 package web
 
 import (
-	constellation "constellation/lib"
-	"constellation/lib/elements"
-	"constellation/lib/middleware"
+	constellation "github.com/RyannKim327/constellation/lib"
+	"github.com/RyannKim327/constellation/lib/elements"
+	"github.com/RyannKim327/constellation/lib/middleware"
 )
 
 var Index = constellation.Endpoint{

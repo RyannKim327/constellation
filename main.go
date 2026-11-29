@@ -4,12 +4,12 @@ import (
 	"embed"
 	"encoding/base64"
 
-	constellation "constellation/lib"
-	"constellation/lib/docs"
-	"constellation/lib/middleware"
-	"constellation/lib/status"
-	api "constellation/src/api"
-	web "constellation/src/web"
+	constellation "github.com/RyannKim327/constellation/lib"
+	"github.com/RyannKim327/constellation/lib/docs"
+	"github.com/RyannKim327/constellation/lib/middleware"
+	"github.com/RyannKim327/constellation/lib/status"
+	api "github.com/RyannKim327/constellation/src/api"
+	web "github.com/RyannKim327/constellation/src/web"
 )
 
 // StaticFS contains the assets under static, embedded at build time.

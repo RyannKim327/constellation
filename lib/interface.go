@@ -1,8 +1,9 @@
 package constellation
 
 import (
-	"constellation/lib/middleware"
 	"net/http"
+
+	"github.com/RyannKim327/constellation/lib/middleware"
 )
 
 type (
