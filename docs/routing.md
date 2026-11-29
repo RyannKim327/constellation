@@ -12,6 +12,7 @@ type Endpoint struct {
     Handler    HandlerSetup
     Permission PermissionType
     Title      string
+    Meta       []middleware.Metadata
 }
 
 type HandlerSetup struct {
@@ -26,7 +27,8 @@ type HandlerSetup struct {
 | `Method`     | no       | HTTP method. Defaults to `GET`.                  |
 | `Handler`    | yes      | Web and/or Api callbacks for the endpoint.       |
 | `Permission` | no       | Access label. Defaults to empty when omitted.    |
-| `Title`      | no       | Page title. Falls back to `Constellation`.       |
+| `Title`      | no       | Page title. Falls back to `My Constellation App`.|
+| `Meta`       | no       | `<meta>` tags for the page `<head>`.             |
 
 ## Example
 
@@ -48,6 +50,19 @@ The server registers each endpoint as an exact `METHOD path` pattern, for
 example `GET /hello`. The root path is registered as `GET /{$}` so other paths
 reach the 404 handler. `POST`, `PUT`, `PATCH`, and `DELETE` are also available.
 See the [API guide](api.md) for a full walkthrough of JSON endpoints.
+
+`Meta` is passed to the page wrapper for web handlers. For example, with
+`"constellation/lib/middleware"` imported, this adds a description tag:
+
+```go
+Meta: []middleware.Metadata{
+    {Name: middleware.DESCRIPTION, Content: "The hello page"},
+},
+```
+
+API handlers ignore `Meta` because they write their own response. See
+[Metadata and favicon](metadata.md) for the available names and the app-wide
+favicon setup.
 
 ## Web and Api handlers
 
@@ -93,7 +108,8 @@ constellation.SetErrorPages(constellation.ErrorPages{
 ```
 
 `NotFound` receives unmatched requests and `Forbidden` receives permission
-denials. Each handler gets the current request and returns the HTML body.
+denials. Each handler gets the current request and returns the HTML body. These
+responses use an empty metadata slice; the app-wide favicon still appears.
 
 ## Reading request data
 

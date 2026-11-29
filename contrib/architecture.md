@@ -10,6 +10,8 @@ main()
   ├── docs.Register(DocsFS)       register /docs and /docs/<slug>
   ├── AddEndpoint(...)            register application endpoints
   ├── StaticFS.ReadFile(css)      read embedded stylesheet
+  ├── StaticFS.ReadFile(logo)     read embedded SVG icon
+  ├── SetFavicon(base64(logo))    store the data URL source for page icons
   └── StartServer(css)
         ├── SetStylesheet(css)    store CSS for the page wrapper
         ├── ServeMux.HandleFunc   one exact "METHOD path" pattern per endpoint
@@ -27,9 +29,10 @@ enforced by `middleware.AccessController` before the endpoint handler runs.
 
 `lib/main.go` matches the request with `http.ServeMux`, runs
 `middleware.AccessController`, calls the endpoint's handler with the request cast
-to `*Request`, and passes the returned HTML string to `middleware.WebParser`.
-The wrapper writes the full HTML document, the response headers, the title, and
-the embedded CSS.
+to `*Request`, and passes the returned HTML string and `Endpoint.Meta` to
+`middleware.WebParser`. The wrapper writes the full HTML document, the response
+headers, the title, `<meta>` tags, the embedded CSS, and the favicon data URL.
+404 and 403 responses call `middleware.WebPage` with an empty metadata slice.
 
 ## Element rendering
 

@@ -28,6 +28,7 @@ development, run `go run ./lib/dev` instead.
 | `src/api/`            | Example API endpoint.                               |
 | `src/web/`            | Example web endpoint.                               |
 | `static/styles.css`   | Site stylesheet, embedded at build time.            |
+| `static/logo.svg`     | Favicon source, embedded and base64-encoded at boot. |
 | `docs/`               | User guides (Markdown source for `/docs`).          |
 | `contrib/`            | Contributor notes (not published on the site).      |
 

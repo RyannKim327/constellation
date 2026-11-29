@@ -1,0 +1,116 @@
+# Metadata and favicon
+
+Web pages get their `<title>`, `<meta>` tags, and icon link from the page
+wrapper. Metadata is set per endpoint; the favicon is set once for the whole app.
+
+## Page metadata
+
+`Endpoint.Meta` is a slice of `middleware.Metadata` values. Each entry writes a
+`<meta>` tag into the page `<head>`:
+
+```go
+type Metadata struct {
+    Name    MetadataName
+    Content string
+    Charset string
+}
+```
+
+| Field     | Rendered attribute       |
+| --------- | ------------------------ |
+| `Name`    | `name="..."`             |
+| `Content` | `content="..."`          |
+| `Charset` | `charset="..."`          |
+
+Only non-empty fields are written. Four `MetadataName` constants cover the
+common tags:
+
+| Constant                     | Value         |
+| ---------------------------- | ------------- |
+| `middleware.AUTHOR`          | `author`      |
+| `middleware.DESCRIPTION`     | `description` |
+| `middleware.GENERATOR`       | `generator`   |
+| `middleware.KEYWORDS`        | `keywords`    |
+
+Use `middleware.MetadataName("theme-color")` for other names. Set the slice on a
+web endpoint:
+
+```go
+import (
+    constellation "constellation/lib"
+    "constellation/lib/middleware"
+)
+
+constellation.AddEndpoint(constellation.Endpoint{
+    Path:  "/about",
+    Title: "About",
+    Meta: []middleware.Metadata{
+        {Name: middleware.DESCRIPTION, Content: "About this app"},
+        {Name: middleware.AUTHOR, Content: "Ryann Kim Sesgundo"},
+        {Name: middleware.KEYWORDS, Content: "go, web, framework"},
+        {Name: middleware.GENERATOR, Content: "Constellation"},
+    },
+    Handler: constellation.HandlerSetup{
+        Web: func(r *constellation.Request) string {
+            return "<h1>About</h1>"
+        },
+    },
+})
+```
+
+The default `<meta charset="UTF-8">` and viewport tags are always present.
+Metadata is only used for the endpoint that declares it: the built-in docs,
+403, and 404 pages pass an empty slice, and API endpoints skip the HTML wrapper
+entirely. Values are
+inserted into the document as-is, so escape untrusted strings with
+`html.EscapeString` before placing them in `Name`, `Content`, or `Charset`.
+
+## Favicon
+
+`middleware.SetFavicon` stores one icon for every rendered page, including the
+documentation and error pages. It expects the base64-encoded file contents, not
+the raw SVG; the wrapper builds a data URL from them. The icon is embedded in the
+binary, so there is no extra file request at runtime:
+
+```go
+import (
+    "embed"
+    "encoding/base64"
+
+    constellation "constellation/lib"
+    "constellation/lib/middleware"
+)
+
+//go:embed all:static
+var StaticFS embed.FS
+
+func main() {
+    logo, err := StaticFS.ReadFile("static/logo.svg")
+    if err != nil {
+        panic(err)
+    }
+    middleware.SetFavicon(base64.StdEncoding.EncodeToString(logo))
+
+    constellation.StartServer(nil)
+}
+```
+
+Call `SetFavicon` before starting the server. An empty string leaves the
+previous icon unchanged. The generated tag is
+`<link rel="icon" type="image/*" href="data:image/svg+xml;base64,...">`, so the
+data should be an SVG file. Without a call, the link is emitted with an empty
+data URL.
+
+## Direct page writing
+
+Handlers normally go through `WebParser`, which forwards `Endpoint.Meta` to
+`WebPage`. When writing a page yourself, pass the metadata slice explicitly:
+
+```go
+func WebParser(w http.ResponseWriter, meta []middleware.Metadata, title string, html string) (int, error)
+func WebPage(w http.ResponseWriter, meta []middleware.Metadata, status int, title string, html string) (int, error)
+```
+
+Pass `nil` for no metadata. `WebPage` still adds the favicon link, stylesheet,
+and default charset and viewport tags. See [Rendering](rendering.md) for the
+rest of the document structure.

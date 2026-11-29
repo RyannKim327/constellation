@@ -31,8 +31,13 @@ Handler: constellation.HandlerSetup{
 
 ## The page wrapper
 
-`middleware.WebParser` writes the response with a `text/html` content type and
-these headers:
+`middleware.WebParser` takes the endpoint's metadata, title, and body:
+
+```go
+WebParser(w http.ResponseWriter, meta []middleware.Metadata, title string, html string) (int, error)
+```
+
+It writes the response with a `text/html` content type and these headers:
 
 | Header           | Value                          |
 | ---------------- | ------------------------------ |
@@ -40,15 +45,20 @@ these headers:
 | `Developed-Under`| `Master Piece of Paper`        |
 | `Developed-By`   | `Ryann Kim Sesgundo`           |
 
-It outputs the document type, `lang="en"`, the page title, the embedded CSS,
-and the handler body inside a `<main>` element. An empty title becomes
-`My Constellation App`.
+It outputs the document type, `lang="en"`, the page title, `<meta>` tags from
+`meta`, the embedded CSS, the favicon link, and the handler body inside a
+`<main>` element. An empty title becomes `My Constellation App`.
 
 ## Status codes
 
-`middleware.WebPage(w, status, title, html)` writes the same document with a
-custom HTTP status code. `WebParser` calls it with `http.StatusOK`; the server
-uses `WebPage` for 404 and 403 responses.
+`middleware.WebPage(w, meta, status, title, html)` writes the same document with
+a custom HTTP status code. `WebParser` calls it with `http.StatusOK`; the server
+uses `WebPage` with an empty metadata slice for 404 and 403 responses. Passing
+`nil` for `meta` also omits the extra `<meta>` tags.
+
+The favicon comes from a separate app-wide setting, so it appears even when no
+metadata is supplied. See [Metadata and favicon](metadata.md) for the metadata
+fields and the `middleware.SetFavicon` setup.
 
 ## Raw HTML
 
