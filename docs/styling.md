@@ -75,7 +75,7 @@ theme.
 
 Use `Class` for layout and spacing. Edit `static/styles.css` for shared
 component styles such as `.page-shell` and `.markdown`. Restart the server, or
-run `go run github.com/RyannKim327/constellation/dev` to reload automatically.
+run `constellation dev` to reload automatically.
 
 ## Existing classes
 
@@ -96,4 +96,4 @@ run `go run github.com/RyannKim327/constellation/dev` to reload automatically.
 | `status-path`   | Requested path shown on status pages.     |
 
 Colors are defined as theme variables in `@theme`. Edit `styles.css` and restart
-the server, or use `go run github.com/RyannKim327/constellation/dev` for automatic reloads.
+the server, or use `constellation dev` for automatic reloads.

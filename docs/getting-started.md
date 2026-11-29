@@ -10,11 +10,12 @@ Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 ## Project layout
 
 ```text
-main.go                  server startup
+constellation.go         server startup
 interface.go             Endpoint, WebComponent, and constants
+cmd/constellation/       CLI with the `dev` subcommand
 middleware/http.go       HTML page wrapper
 elements/                HTML element helpers
-dev/                     development server with hot reload
+dev/                     hot-reload implementation used by the CLI
 docs/                    Markdown documentation
 ```
 
@@ -59,14 +60,21 @@ The `elements` helpers return HTML strings, so a `Web` handler can return one
 directly. See [Elements](elements.md) for the available helpers.
 
 Run it with `go run .` and open `http://localhost:8000`. For development with
-automatic rebuilds and browser refresh, use the watcher instead:
+automatic rebuilds and browser refresh, install the CLI once:
 
 ```bash
-go run github.com/RyannKim327/constellation/dev
+go install github.com/RyannKim327/constellation/cmd/constellation@latest
+```
+
+Then run the watcher from your app directory:
+
+```bash
+constellation dev
 ```
 
 It watches `.go`, `.css`, and `.md` files and serves the app on the same port.
-Set `PORT` to use a different port.
+Set `PORT` to use a different port. The CLI can also be run from source with
+`go run github.com/RyannKim327/constellation/cmd/constellation dev`.
 
 ## Adding styles
 

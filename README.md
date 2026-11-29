@@ -6,7 +6,7 @@ result in a complete page. It has no third-party Go dependencies.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.2.0.
+Current version: v1.2.1.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `elements` for every common tag
@@ -31,16 +31,28 @@ shown in the minimal example below.
 
 ## Hot reload
 
-For development with hot reload, run the watcher from your app directory:
+Install the command once and make sure `$(go env GOPATH)/bin` is on your `PATH`:
 
 ```bash
-go run github.com/RyannKim327/constellation/dev
+go install github.com/RyannKim327/constellation/cmd/constellation@latest
+```
+
+Then run the watcher from your app directory:
+
+```bash
+constellation dev
+```
+
+Without installing, the same command can be run from source:
+
+```bash
+go run github.com/RyannKim327/constellation/cmd/constellation dev
 ```
 
 It rebuilds and restarts the server whenever a `.go`, `.css`, or `.md` file
 changes, then refreshes open browser tabs automatically. Set `PORT` to use a
 different port. Build errors are reported in the terminal and leave the
-previous server running.
+previous server running. Use `constellation -v` to print the version.
 
 ## Navigation
 
@@ -73,11 +85,12 @@ previous server running.
 ## Project layout
 
 ```text
-main.go                  server startup and route registration
+constellation.go         server startup and route registration
 interface.go             Endpoint, WebComponent, methods, permissions
+cmd/constellation/       CLI with the `dev` subcommand
+dev/                     hot-reload implementation used by the CLI
 middleware/              HTML page wrapper and response headers
 elements/                HTML element helpers
-dev/                     development server with hot reload
 docs/                    user guides (Markdown)
 contrib/                 contributor notes (repository only)
 go.mod

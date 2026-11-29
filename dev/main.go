@@ -1,4 +1,4 @@
-package main
+package dev
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-func main() {
+func Run() {
 	root, err := findModuleRoot()
 	if err != nil {
 		log.Fatal(err)

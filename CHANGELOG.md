@@ -1,6 +1,17 @@
 # Changelog
 
-All notable changes to Constellation are documented here. The current version is v1.2.0.
+All notable changes to Constellation are documented here. The current version is v1.2.1.
+
+## [1.2.1] - 2026-11-30
+
+### Added
+
+- `constellation dev` command in `cmd/constellation` for starting the hot-reload watcher from an app directory. Install it with `go install github.com/RyannKim327/constellation/cmd/constellation@latest`.
+
+### Changed
+
+- The watcher in `dev/` is now an importable package exposing `Run()` instead of a `main` package.
+- Moved the framework code from `main.go` to `constellation.go` so the root package stays a library.
 
 ## [1.2.0] - 2026-11-30
 

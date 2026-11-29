@@ -7,22 +7,26 @@ using the framework live in [docs/](../docs/) and are published at `/docs`.
 
 You need Go 1.27 or newer. The project uses only the standard library.
 
+The root package is a library, so run `go run .` from an app that imports it.
+For hot reload, install the CLI from this repository:
+
 ```bash
-go run .
+go install ./cmd/constellation
 ```
 
-The site is served at `http://localhost:8000`. For hot reload during
-development, run `go run ./dev` instead.
+Then run `constellation dev` from the app directory. The site is served at
+`http://localhost:8000` unless `PORT` is set.
 
 ## Layout
 
 | Path                  | Responsibility                                      |
 | --------------------- | --------------------------------------------------- |
-| `main.go`             | Server startup and route registration.              |
+| `constellation.go`    | Server startup and route registration.              |
 | `interface.go`        | Public types, methods, permissions, endpoint registry. |
+| `cmd/constellation/`  | CLI with the `dev` subcommand.                      |
+| `dev/`                | Hot-reload implementation used by the CLI.          |
 | `middleware/`         | HTML page wrapper and response headers.             |
 | `elements/`           | One helper per HTML tag.                            |
-| `dev/`                | Development server with hot reload.                 |
 | `docs/`               | User guides (Markdown).                             |
 | `contrib/`            | Contributor notes.                                  |
 
