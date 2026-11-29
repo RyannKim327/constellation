@@ -1,8 +1,8 @@
 package api
 
 import (
-	constellation "github.com/RyannKim327/constellation/lib"
-	"github.com/RyannKim327/constellation/lib/middleware"
+	"github.com/RyannKim327/constellation"
+	"github.com/RyannKim327/constellation/middleware"
 )
 
 var SampleApi = constellation.Endpoint{

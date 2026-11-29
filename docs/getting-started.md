@@ -10,14 +10,12 @@ Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 ## Project layout
 
 ```text
-main.go                  application entry point and embedded static files
-lib/interface.go         Endpoint, WebComponent, and constants
-lib/main.go              server startup
-lib/middleware/http.go   HTML page wrapper
-lib/elements/            HTML element helpers
-lib/dev/                 development server with hot reload
-static/styles.css        site stylesheet
-static/logo.svg          embedded favicon source
+constellation.go         server startup
+interface.go             Endpoint, WebComponent, and constants
+cmd/constellation/       CLI with the `dev` subcommand
+middleware/http.go       HTML page wrapper
+elements/                HTML element helpers
+dev/                     hot-reload implementation used by the CLI
 docs/                    Markdown documentation
 ```
 
@@ -27,8 +25,8 @@ docs/                    Markdown documentation
 package main
 
 import (
-    constellation "constellation/lib"
-    "constellation/lib/elements"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/elements"
 )
 
 func main() {
@@ -54,7 +52,7 @@ func main() {
         },
     })
 
-    constellation.StartServer(nil)
+    constellation.StartServer(nil, nil)
 }
 ```
 
@@ -62,14 +60,21 @@ The `elements` helpers return HTML strings, so a `Web` handler can return one
 directly. See [Elements](elements.md) for the available helpers.
 
 Run it with `go run .` and open `http://localhost:8000`. For development with
-automatic rebuilds and browser refresh, use the watcher instead:
+automatic rebuilds and browser refresh, install the CLI once:
 
 ```bash
-go run ./lib/dev
+go install github.com/RyannKim327/constellation/cmd/constellation@latest
+```
+
+Then run the watcher from your app directory:
+
+```bash
+constellation dev
 ```
 
 It watches `.go`, `.css`, and `.md` files and serves the app on the same port.
-Set `PORT` to use a different port.
+Set `PORT` to use a different port. The CLI can also be run from source with
+`go run github.com/RyannKim327/constellation/cmd/constellation dev`.
 
 ## Adding styles
 
@@ -81,7 +86,7 @@ var stylesheet []byte
 
 func main() {
     // ... register endpoints ...
-    constellation.StartServer(stylesheet)
+    constellation.StartServer(stylesheet, nil)
 }
 ```
 
@@ -89,16 +94,15 @@ See [Styling](styling.md) for details.
 
 ## Metadata and favicon
 
-Add `Meta` to an endpoint for page-specific `<meta>` tags, and pass a
-base64-encoded SVG to `middleware.SetFavicon` once before starting the server:
+Add `Meta` to an endpoint for page-specific `<meta>` tags, and pass the raw SVG
+bytes to `StartServer` so every page gets an embedded icon:
 
 ```go
 import (
     "embed"
-    "encoding/base64"
 
-    constellation "constellation/lib"
-    "constellation/lib/middleware"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/middleware"
 )
 
 //go:embed all:static
@@ -109,8 +113,6 @@ func main() {
     if err != nil {
         panic(err)
     }
-    middleware.SetFavicon(base64.StdEncoding.EncodeToString(logo))
-
     constellation.AddEndpoint(constellation.Endpoint{
         Path:  "/",
         Title: "Home",
@@ -124,7 +126,7 @@ func main() {
         },
     })
 
-    constellation.StartServer(nil)
+    constellation.StartServer(nil, logo)
 }
 ```
 

@@ -29,7 +29,7 @@ constellation.AddEndpoint(constellation.Endpoint{
 `middleware.SendApi` encodes a value as JSON:
 
 ```go
-import "constellation/lib/middleware"
+import "github.com/RyannKim327/constellation/middleware"
 
 middleware.SendApi(w, map[string]any{"message": "Hello"})
 ```
@@ -108,8 +108,8 @@ import (
     "encoding/json"
     "net/http"
 
-    constellation "constellation/lib"
-    "constellation/lib/middleware"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/middleware"
 )
 
 func main() {
@@ -133,7 +133,7 @@ func main() {
         },
     })
 
-    constellation.StartServer(nil)
+    constellation.StartServer(nil, nil)
 }
 
 func echo(r *constellation.Request, w constellation.Response) {
@@ -163,7 +163,7 @@ curl -i -X POST -H 'Content-Type: application/json' \
 
 ## Current limits
 
-Permission values are enforced before a handler runs. `Unauthenticated` is public, while `Authenticated` and `Authorized` depend on the checks configured in `lib/middleware/access-controller.go` and return `403 Forbidden` by default. There are no built-in helpers for authentication, CORS, or API versioning; use the standard `net/http` APIs inside a handler for those. `SendApi` only encodes JSON, so headers and status codes remain your responsibility.
+Permission values are enforced before a handler runs. `Unauthenticated` is public, while `Authenticated` and `Authorized` depend on the checks configured in `middleware/access-controller.go` and return `403 Forbidden` by default. There are no built-in helpers for authentication, CORS, or API versioning; use the standard `net/http` APIs inside a handler for those. `SendApi` only encodes JSON, so headers and status codes remain your responsibility.
 
 ## See also
 

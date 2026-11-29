@@ -58,7 +58,7 @@ uses `WebPage` with an empty metadata slice for 404 and 403 responses. Passing
 
 The favicon comes from a separate app-wide setting, so it appears even when no
 metadata is supplied. See [Metadata and favicon](metadata.md) for the metadata
-fields and the `middleware.SetFavicon` setup.
+fields and the `StartServer(css, logo)` favicon setup.
 
 ## Raw HTML
 

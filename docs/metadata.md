@@ -37,8 +37,8 @@ web endpoint:
 
 ```go
 import (
-    constellation "constellation/lib"
-    "constellation/lib/middleware"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/middleware"
 )
 
 constellation.AddEndpoint(constellation.Endpoint{
@@ -67,18 +67,16 @@ inserted into the document as-is, so escape untrusted strings with
 
 ## Favicon
 
-`middleware.SetFavicon` stores one icon for every rendered page, including the
-documentation and error pages. It expects the base64-encoded file contents, not
-the raw SVG; the wrapper builds a data URL from them. The icon is embedded in the
-binary, so there is no extra file request at runtime:
+`StartServer` stores one icon for every rendered page, including the
+documentation and error pages. It expects the raw SVG bytes; the framework
+base64-encodes them into a data URL. The icon is embedded in the binary, so there
+is no extra file request at runtime:
 
 ```go
 import (
     "embed"
-    "encoding/base64"
 
-    constellation "constellation/lib"
-    "constellation/lib/middleware"
+    "github.com/RyannKim327/constellation"
 )
 
 //go:embed all:static
@@ -89,14 +87,13 @@ func main() {
     if err != nil {
         panic(err)
     }
-    middleware.SetFavicon(base64.StdEncoding.EncodeToString(logo))
 
-    constellation.StartServer(nil)
+    constellation.StartServer(nil, logo)
 }
 ```
 
-Call `SetFavicon` before starting the server. An empty string leaves the
-previous icon unchanged. The generated tag is
+Pass non-empty SVG bytes to `StartServer`. The
+generated tag is
 `<link rel="icon" type="image/*" href="data:image/svg+xml;base64,...">`, so the
 data should be an SVG file. Without a call, the link is emitted with an empty
 data URL.

@@ -11,10 +11,8 @@ file under `static/`, including dotfiles.
 ```go
 import (
     "embed"
-    "encoding/base64"
 
-    constellation "constellation/lib"
-    "constellation/lib/middleware"
+    "github.com/RyannKim327/constellation"
 )
 
 //go:embed all:static
@@ -30,9 +28,7 @@ func main() {
     if err != nil {
         panic(err)
     }
-    middleware.SetFavicon(base64.StdEncoding.EncodeToString(logo))
-
-    constellation.StartServer(css)
+    constellation.StartServer(css, logo)
 }
 ```
 
@@ -40,9 +36,9 @@ func main() {
 writes that CSS in a `<style type="text/tailwindcss">` block in every page, so
 the stylesheet can use Tailwind features. Only `styles.css` is injected
 automatically; other files under `static/` are embedded but are not served as
-separate URLs yet. `static/logo.svg` is the exception: read its bytes, encode
-them with `base64.StdEncoding`, and pass them to `middleware.SetFavicon` before
-`StartServer` to put it in every page's icon link. See
+separate URLs yet. `static/logo.svg` is the exception: read its bytes and pass
+them as the second argument to `StartServer` to put it in every page's icon link.
+See
 [Metadata and favicon](metadata.md) for a full example.
 
 ## Tailwind CSS
@@ -79,7 +75,7 @@ theme.
 
 Use `Class` for layout and spacing. Edit `static/styles.css` for shared
 component styles such as `.page-shell` and `.markdown`. Restart the server, or
-run `go run ./lib/dev` to reload automatically.
+run `constellation dev` to reload automatically.
 
 ## Existing classes
 
@@ -100,4 +96,4 @@ run `go run ./lib/dev` to reload automatically.
 | `status-path`   | Requested path shown on status pages.     |
 
 Colors are defined as theme variables in `@theme`. Edit `styles.css` and restart
-the server, or use `go run ./lib/dev` for automatic reloads.
+the server, or use `constellation dev` for automatic reloads.

@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	constellation "github.com/RyannKim327/constellation/lib"
-	"github.com/RyannKim327/constellation/lib/elements"
+	"github.com/RyannKim327/constellation"
+	"github.com/RyannKim327/constellation/elements"
 )
 
 type document struct {

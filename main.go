@@ -2,14 +2,12 @@ package main
 
 import (
 	"embed"
-	"encoding/base64"
 
-	constellation "github.com/RyannKim327/constellation/lib"
-	"github.com/RyannKim327/constellation/lib/docs"
-	"github.com/RyannKim327/constellation/lib/middleware"
-	"github.com/RyannKim327/constellation/lib/status"
-	api "github.com/RyannKim327/constellation/src/api"
-	web "github.com/RyannKim327/constellation/src/web"
+	api "constellation-web/api"
+	docs "constellation-web/docs"
+	web "constellation-web/web"
+	"github.com/RyannKim327/constellation"
+	"github.com/RyannKim327/constellation/status"
 )
 
 // StaticFS contains the assets under static, embedded at build time.
@@ -43,6 +41,5 @@ func main() {
 		panic(err)
 	}
 
-	middleware.SetFavicon(base64.StdEncoding.EncodeToString(logo))
-	constellation.StartServer(css)
+	constellation.StartServer(css, logo)
 }

@@ -5,31 +5,33 @@ using the framework live in [docs/](../docs/) and are published at `/docs`.
 
 ## Setup
 
-You need Go 1.27 or newer. The project uses only the standard library.
+You need Go 1.27 or newer. The project uses only the standard library. The
+`replace` in `go.mod` points at the sibling `../constellation` checkout so this
+app builds against the current framework source.
 
 ```bash
 go run .
 ```
 
-The site is served at `http://localhost:8000`. For hot reload during
-development, run `go run ./lib/dev` instead.
+The site is served at `http://localhost:8000`. For hot reload, run the CLI from
+this directory:
+
+```bash
+go run github.com/RyannKim327/constellation/cmd/constellation dev
+```
+
+Install the CLI with `go install github.com/RyannKim327/constellation/cmd/constellation@latest`
+to use `constellation dev` directly.
 
 ## Layout
 
 | Path                  | Responsibility                                      |
 | --------------------- | --------------------------------------------------- |
 | `main.go`             | Embeds assets, registers endpoints, starts server.  |
-| `lib/interface.go`    | Public types, methods, permissions, endpoint registry. |
-| `lib/main.go`         | Server startup and route registration.              |
-| `lib/middleware/`     | HTML page wrapper and response headers.             |
-| `lib/elements/`       | One helper per HTML tag.                            |
-| `lib/docs/`           | Markdown loading and the `/docs` pages.             |
-| `lib/dev/`            | Development server with hot reload.                 |
-| `src/api/`            | Example API endpoint.                               |
-| `src/web/`            | Example web endpoint.                               |
+| `api/`, `web/`        | Example API and web endpoints.                      |
+| `docs/`               | User guides (Markdown source for `/docs`).          |
 | `static/styles.css`   | Site stylesheet, embedded at build time.            |
 | `static/logo.svg`     | Favicon source, embedded and base64-encoded at boot. |
-| `docs/`               | User guides (Markdown source for `/docs`).          |
 | `contrib/`            | Contributor notes (not published on the site).      |
 
 ## Before submitting
