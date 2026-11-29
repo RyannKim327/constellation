@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -32,10 +33,8 @@ func SetStylesheet(css string) {
 	stylesheet = css
 }
 
-func SetFavicon(logo string) {
-	if logo != "" {
-		weblogo = logo
-	}
+func SetFavicon(logo []byte) {
+	weblogo = base64.StdEncoding.EncodeToString(logo)
 }
 
 func SendApi(w http.ResponseWriter, data map[string]any) {
