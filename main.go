@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/RyannKim327/constellation/lib/middleware"
+	"github.com/RyannKim327/constellation/middleware"
 )
 
 func SetFavicon(logo []byte) {

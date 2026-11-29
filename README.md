@@ -1,7 +1,5 @@
 # Constellation
 
-<img src="static/logo.svg" alt="Constellation logo" width="96" height="96" />
-
 Constellation is a small web framework for Go built with the standard library.
 You register endpoints, return HTML from a handler, and the framework wraps the
 result in a complete page. It has no third-party Go dependencies.
@@ -11,7 +9,7 @@ Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 Current version: v1.2.0.
 
 - Declarative routes with `constellation.Endpoint`
-- HTML helpers in `lib/elements` for every common tag
+- HTML helpers in `elements` for every common tag
 - Server-rendered pages with Tailwind CSS utilities
 - Per-page `<meta>` tags and an embedded favicon
 - Markdown documentation embedded into the binary and served at `/docs`
@@ -22,18 +20,21 @@ Current version: v1.2.0.
 
 ## Quick start
 
+Add the module to your app:
+
 ```bash
-go run .
+go get github.com/RyannKim327/constellation
 ```
 
-Open <http://localhost:8000>.
+Then import `github.com/RyannKim327/constellation` and register your endpoints as
+shown in the minimal example below.
 
 ## Hot reload
 
-For development with hot reload, run the watcher instead of `go run .`:
+For development with hot reload, run the watcher from your app directory:
 
 ```bash
-go run ./lib/dev
+go run github.com/RyannKim327/constellation/dev
 ```
 
 It rebuilds and restarts the server whenever a `.go`, `.css`, or `.md` file
@@ -72,20 +73,14 @@ previous server running.
 ## Project layout
 
 ```text
-main.go                  entry point, embedded assets, example endpoints
-go.mod
-lib/interface.go         Endpoint, WebComponent, methods, permissions
-lib/main.go              server startup and route registration
-lib/middleware/http.go   HTML page wrapper and response headers
-lib/elements/            HTML element helpers
-lib/docs/                Markdown loading and /docs pages
-lib/dev/                 development server with hot reload
-src/api/                 example API endpoint
-src/web/                 example web endpoint
-static/styles.css        site stylesheet
-static/logo.svg          embedded favicon source
-docs/                    user guides (published at /docs)
+main.go                  server startup and route registration
+interface.go             Endpoint, WebComponent, methods, permissions
+middleware/              HTML page wrapper and response headers
+elements/                HTML element helpers
+dev/                     development server with hot reload
+docs/                    user guides (Markdown)
 contrib/                 contributor notes (repository only)
+go.mod
 ```
 
 ## Minimal example
@@ -93,7 +88,7 @@ contrib/                 contributor notes (repository only)
 ```go
 package main
 
-import constellation "constellation/lib"
+import "github.com/RyannKim327/constellation"
 
 func main() {
     constellation.AddEndpoint(constellation.Endpoint{
@@ -108,7 +103,7 @@ func main() {
         },
     })
 
-    constellation.StartServer(nil)
+    constellation.StartServer(nil, nil)
 }
 ```
 
@@ -132,8 +127,8 @@ Set `Endpoint.Meta` to add `<meta>` tags to one page, and pass the SVG bytes to
 import (
     "embed"
 
-    constellation "constellation/lib"
-    "constellation/lib/middleware"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/middleware"
 )
 
 //go:embed all:static

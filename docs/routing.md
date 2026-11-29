@@ -52,7 +52,7 @@ reach the 404 handler. `POST`, `PUT`, `PATCH`, and `DELETE` are also available.
 See the [API guide](api.md) for a full walkthrough of JSON endpoints.
 
 `Meta` is passed to the page wrapper for web handlers. For example, with
-`"constellation/lib/middleware"` imported, this adds a description tag:
+`"github.com/RyannKim327/constellation/middleware"` imported, this adds a description tag:
 
 ```go
 Meta: []middleware.Metadata{
@@ -97,8 +97,8 @@ wrapped by the page parser. Register the built-in pages, or your own
 
 ```go
 import (
-    constellation "constellation/lib"
-    "constellation/lib/status"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/status"
 )
 
 constellation.SetErrorPages(constellation.ErrorPages{

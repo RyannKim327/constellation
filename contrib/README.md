@@ -12,25 +12,19 @@ go run .
 ```
 
 The site is served at `http://localhost:8000`. For hot reload during
-development, run `go run ./lib/dev` instead.
+development, run `go run ./dev` instead.
 
 ## Layout
 
 | Path                  | Responsibility                                      |
 | --------------------- | --------------------------------------------------- |
-| `main.go`             | Embeds assets, registers endpoints, starts server.  |
-| `lib/interface.go`    | Public types, methods, permissions, endpoint registry. |
-| `lib/main.go`         | Server startup and route registration.              |
-| `lib/middleware/`     | HTML page wrapper and response headers.             |
-| `lib/elements/`       | One helper per HTML tag.                            |
-| `lib/docs/`           | Markdown loading and the `/docs` pages.             |
-| `lib/dev/`            | Development server with hot reload.                 |
-| `src/api/`            | Example API endpoint.                               |
-| `src/web/`            | Example web endpoint.                               |
-| `static/styles.css`   | Site stylesheet, embedded at build time.            |
-| `static/logo.svg`     | Favicon source, embedded and base64-encoded at boot. |
-| `docs/`               | User guides (Markdown source for `/docs`).          |
-| `contrib/`            | Contributor notes (not published on the site).      |
+| `main.go`             | Server startup and route registration.              |
+| `interface.go`        | Public types, methods, permissions, endpoint registry. |
+| `middleware/`         | HTML page wrapper and response headers.             |
+| `elements/`           | One helper per HTML tag.                            |
+| `dev/`                | Development server with hot reload.                 |
+| `docs/`               | User guides (Markdown).                             |
+| `contrib/`            | Contributor notes.                                  |
 
 ## Before submitting
 

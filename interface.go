@@ -3,7 +3,7 @@ package constellation
 import (
 	"net/http"
 
-	"github.com/RyannKim327/constellation/lib/middleware"
+	"github.com/RyannKim327/constellation/middleware"
 )
 
 type (

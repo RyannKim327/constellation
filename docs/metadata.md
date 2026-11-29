@@ -37,8 +37,8 @@ web endpoint:
 
 ```go
 import (
-    constellation "constellation/lib"
-    "constellation/lib/middleware"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/middleware"
 )
 
 constellation.AddEndpoint(constellation.Endpoint{
@@ -76,7 +76,7 @@ is no extra file request at runtime:
 import (
     "embed"
 
-    constellation "constellation/lib"
+    "github.com/RyannKim327/constellation"
 )
 
 //go:embed all:static

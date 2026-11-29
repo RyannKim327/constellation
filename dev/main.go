@@ -44,7 +44,7 @@ func main() {
 	}
 	defer serverRunner.stop()
 
-	if err := waitForPort(appPort, 10*time.Second); err != nil {
+	if err := waitForPort(appPort, 3*time.Second); err != nil {
 		log.Fatal(err)
 	}
 

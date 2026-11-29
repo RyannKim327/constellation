@@ -10,14 +10,11 @@ Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 ## Project layout
 
 ```text
-main.go                  application entry point and embedded static files
-lib/interface.go         Endpoint, WebComponent, and constants
-lib/main.go              server startup
-lib/middleware/http.go   HTML page wrapper
-lib/elements/            HTML element helpers
-lib/dev/                 development server with hot reload
-static/styles.css        site stylesheet
-static/logo.svg          embedded favicon source
+main.go                  server startup
+interface.go             Endpoint, WebComponent, and constants
+middleware/http.go       HTML page wrapper
+elements/                HTML element helpers
+dev/                     development server with hot reload
 docs/                    Markdown documentation
 ```
 
@@ -27,8 +24,8 @@ docs/                    Markdown documentation
 package main
 
 import (
-    constellation "constellation/lib"
-    "constellation/lib/elements"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/elements"
 )
 
 func main() {
@@ -54,7 +51,7 @@ func main() {
         },
     })
 
-    constellation.StartServer(nil)
+    constellation.StartServer(nil, nil)
 }
 ```
 
@@ -65,7 +62,7 @@ Run it with `go run .` and open `http://localhost:8000`. For development with
 automatic rebuilds and browser refresh, use the watcher instead:
 
 ```bash
-go run ./lib/dev
+go run github.com/RyannKim327/constellation/dev
 ```
 
 It watches `.go`, `.css`, and `.md` files and serves the app on the same port.
@@ -81,7 +78,7 @@ var stylesheet []byte
 
 func main() {
     // ... register endpoints ...
-    constellation.StartServer(stylesheet)
+    constellation.StartServer(stylesheet, nil)
 }
 ```
 
@@ -96,8 +93,8 @@ bytes to `StartServer` so every page gets an embedded icon:
 import (
     "embed"
 
-    constellation "constellation/lib"
-    "constellation/lib/middleware"
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/middleware"
 )
 
 //go:embed all:static

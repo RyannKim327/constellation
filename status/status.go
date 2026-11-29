@@ -1,8 +1,8 @@
 package status
 
 import (
-	constellation "github.com/RyannKim327/constellation/lib"
-	"github.com/RyannKim327/constellation/lib/elements"
+	constellation "github.com/RyannKim327/constellation"
+	"github.com/RyannKim327/constellation/elements"
 )
 
 func Status404(r *constellation.Request) string {
