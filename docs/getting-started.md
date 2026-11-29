@@ -89,13 +89,12 @@ See [Styling](styling.md) for details.
 
 ## Metadata and favicon
 
-Add `Meta` to an endpoint for page-specific `<meta>` tags, and pass a
-base64-encoded SVG to `middleware.SetFavicon` once before starting the server:
+Add `Meta` to an endpoint for page-specific `<meta>` tags, and pass the raw SVG
+bytes to `StartServer` so every page gets an embedded icon:
 
 ```go
 import (
     "embed"
-    "encoding/base64"
 
     constellation "constellation/lib"
     "constellation/lib/middleware"
@@ -109,8 +108,6 @@ func main() {
     if err != nil {
         panic(err)
     }
-    middleware.SetFavicon(base64.StdEncoding.EncodeToString(logo))
-
     constellation.AddEndpoint(constellation.Endpoint{
         Path:  "/",
         Title: "Home",
@@ -124,7 +121,7 @@ func main() {
         },
     })
 
-    constellation.StartServer(nil)
+    constellation.StartServer(nil, logo)
 }
 ```
 

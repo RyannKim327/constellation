@@ -8,7 +8,7 @@ result in a complete page. It has no third-party Go dependencies.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.1.0.
+Current version: v1.2.0.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `lib/elements` for every common tag
@@ -125,13 +125,12 @@ be set through a component's `Class` field and theme tokens can be defined with
 
 ## Metadata and favicon
 
-Set `Endpoint.Meta` to add `<meta>` tags to one page, and call
-`middleware.SetFavicon` once at startup to add an embedded icon to every page:
+Set `Endpoint.Meta` to add `<meta>` tags to one page, and pass the SVG bytes to
+`StartServer` to add an embedded icon to every page:
 
 ```go
 import (
     "embed"
-    "encoding/base64"
 
     constellation "constellation/lib"
     "constellation/lib/middleware"
@@ -145,8 +144,6 @@ func main() {
     if err != nil {
         panic(err)
     }
-    middleware.SetFavicon(base64.StdEncoding.EncodeToString(logo))
-
     constellation.AddEndpoint(constellation.Endpoint{
         Path:  "/",
         Title: "Home",
@@ -160,11 +157,11 @@ func main() {
         },
     })
 
-    constellation.StartServer(nil)
+    constellation.StartServer(nil, logo)
 }
 ```
 
-`SetFavicon` takes base64-encoded SVG data. See the
+`StartServer` takes the raw SVG bytes as its second argument. See the
 [metadata and favicon guide](docs/metadata.md) for all metadata names, direct
 `WebPage` calls, and caveats.
 

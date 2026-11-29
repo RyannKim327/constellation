@@ -11,8 +11,8 @@ main()
   ├── AddEndpoint(...)            register application endpoints
   ├── StaticFS.ReadFile(css)      read embedded stylesheet
   ├── StaticFS.ReadFile(logo)     read embedded SVG icon
-  ├── SetFavicon(base64(logo))    store the data URL source for page icons
-  └── StartServer(css)
+  └── StartServer(css, logo)
+        ├── SetFavicon(logo)      store the data URL source for page icons
         ├── SetStylesheet(css)    store CSS for the page wrapper
         ├── ServeMux.HandleFunc   one exact "METHOD path" pattern per endpoint
         └── ListenAndServe        listen on :8000

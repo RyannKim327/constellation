@@ -1,6 +1,24 @@
 # Changelog
 
-All notable changes to Constellation are documented here. The current version is v1.1.0.
+All notable changes to Constellation are documented here. The current version is v1.2.0.
+
+## [1.2.0] - 2026-11-30
+
+### Changed
+
+- `StartServer` now takes the favicon bytes as a second argument: `StartServer(css, logo)`.
+- `SetFavicon` moved from `lib/middleware` to the root `constellation` package; `middleware.Favicon` now holds the encoded data.
+
+## [1.1.1] - 2026-11-30
+
+### Changed
+
+- `middleware.SetFavicon` now accepts raw `[]byte` instead of a base64-encoded string.
+- Removed the bundled example application (`main.go`, `src/`, and `static/`) so the repository contains only framework packages and docs.
+
+### Added
+
+- `constellation.Version` exposes the current framework version.
 
 ## [1.1.0] - 2026-11-29
 

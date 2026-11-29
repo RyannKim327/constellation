@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -24,17 +23,13 @@ type Metadata struct {
 }
 
 var (
-	weblogo    string
+	Favicon    string
 	stylesheet string
 )
 
 // TODO: SetStylesheet provides the CSS processed by the Tailwind browser runtime.
 func SetStylesheet(css string) {
 	stylesheet = css
-}
-
-func SetFavicon(logo []byte) {
-	weblogo = base64.StdEncoding.EncodeToString(logo)
 }
 
 func SendApi(w http.ResponseWriter, data map[string]any) {
@@ -99,6 +94,6 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, h
     		<main>%s</main>
   		</body>
 		</html>
-		`, strings.Join(metadata, " "), title, stylesheet, weblogo, html)
+		`, strings.Join(metadata, " "), title, stylesheet, Favicon, html)
 	return w.Write([]byte(_html))
 }

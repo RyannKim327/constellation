@@ -1,6 +1,7 @@
 package constellation
 
 import (
+	"encoding/base64"
 	"fmt"
 	"html"
 	"log"
@@ -9,6 +10,10 @@ import (
 
 	"github.com/RyannKim327/constellation/lib/middleware"
 )
+
+func SetFavicon(logo []byte) {
+	middleware.Favicon = base64.StdEncoding.EncodeToString(logo)
+}
 
 func NewHandler(css []byte) http.Handler {
 	serve := http.NewServeMux()
@@ -61,7 +66,9 @@ func NewHandler(css []byte) http.Handler {
 	return serve
 }
 
-func StartServer(css []byte) {
+func StartServer(css, logo []byte) {
+	SetFavicon(logo)
+
 	serve := NewHandler(css)
 
 	println("System Powering Up")
