@@ -94,7 +94,7 @@ func forbiddenPage(_ *Request) string {
 
 func defaultErrorPage(code, title, message string) string {
 	return fmt.Sprintf(
-		`<section class="page-shell mx-auto max-w-[1120px] px-6 py-24"><span class="eyebrow block">%s</span><h1 class="page-title">%s</h1><p class="page-lead">%s</p></section>`,
+		`<div class="flex flex-col w-dvw h-dvh items-center justify-center"><div class="flex items-center justify-center text-xl"><span class="font-bold">%s</span><span>|</span><span class="font-serif">%s</span></div><span>%s</span></div>`,
 		html.EscapeString(code),
 		html.EscapeString(title),
 		html.EscapeString(message),
