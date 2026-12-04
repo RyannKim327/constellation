@@ -7,12 +7,27 @@ It requires Go 1.27 or newer and has no third-party dependencies.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
+## Create a project
+
+Install the CLI and scaffold a starter app:
+
+```bash
+go install github.com/RyannKim327/constellation/cmd/constellation@latest
+constellation init
+```
+
+This writes `main.go`, `static/styles.css`, `static/logo.svg`, and `.gitignore`
+(plus `go.mod` when one is missing). Use `constellation init --pwa` to also add
+`static/manifest.webmanifest`, app icons, a service worker, and a `pwa.go` file
+that serves them. Existing files are skipped; pass `--force` to overwrite them.
+Use `--no-deps` to skip the automatic `go get` and `go mod tidy` step.
+
 ## Project layout
 
 ```text
 constellation.go         server startup
 interface.go             Endpoint, WebComponent, and constants
-cmd/constellation/       CLI with the `dev` subcommand
+cmd/constellation/       CLI with the `init` and `dev` subcommands
 middleware/http.go       HTML page wrapper
 elements/                HTML element helpers
 dev/                     hot-reload implementation used by the CLI
