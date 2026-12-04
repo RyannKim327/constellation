@@ -6,7 +6,7 @@ result in a complete page. It has no third-party Go dependencies.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.2.1.
+Current version: v1.3.0.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `elements` for every common tag
@@ -20,14 +20,24 @@ Current version: v1.2.1.
 
 ## Quick start
 
-Add the module to your app:
+`go get` only downloads the module; it cannot create files. Install the CLI,
+then scaffold a starter app in the current directory (or pass a directory name):
 
 ```bash
-go get github.com/RyannKim327/constellation
+go install github.com/RyannKim327/constellation/cmd/constellation@latest
+constellation init
 ```
 
-Then import `github.com/RyannKim327/constellation` and register your endpoints as
-shown in the minimal example below.
+Add `--pwa` to generate a web app manifest, app icons, and a service worker:
+
+```bash
+constellation init --pwa
+```
+
+`go get github.com/RyannKim327/constellation` remains available when adding the
+framework to an existing app. After that, import
+`github.com/RyannKim327/constellation` and register your endpoints as shown in
+the minimal example below.
 
 ## Hot reload
 
@@ -87,7 +97,7 @@ previous server running. Use `constellation -v` to print the version.
 ```text
 constellation.go         server startup and route registration
 interface.go             Endpoint, WebComponent, methods, permissions
-cmd/constellation/       CLI with the `dev` subcommand
+cmd/constellation/       CLI with the `init` and `dev` subcommands
 dev/                     hot-reload implementation used by the CLI
 middleware/              HTML page wrapper and response headers
 elements/                HTML element helpers

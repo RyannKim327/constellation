@@ -1,0 +1,24 @@
+{
+  "name": {{ json .Title }},
+  "short_name": {{ json .ShortName }},
+  "description": "A Constellation web app.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": {{ json .ThemeColor }},
+  "theme_color": {{ json .ThemeColor }},
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

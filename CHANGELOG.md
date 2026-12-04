@@ -1,6 +1,18 @@
 # Changelog
 
-All notable changes to Constellation are documented here. The current version is v1.2.1.
+All notable changes to Constellation are documented here. The current version is v1.3.0.
+
+## [1.3.0] - 2026-12-04
+
+### Added
+
+- `constellation init [--pwa] [--force] [--no-deps] [dir]` scaffolds a starter app with `main.go`, a stylesheet, a logo, and a `.gitignore`. It creates a `go.mod` when none exists and fetches dependencies unless `--no-deps` is set.
+- `--pwa` adds a web app manifest, generated PNG icons, a service worker, and a `pwa.go` file that serves them.
+- `constellation.SetPWA`/`constellation.PWASettings` add a manifest link, theme color, and service-worker registration to rendered pages.
+
+### Changed
+
+- Bumped the framework version to v1.3.0.
 
 ## [1.2.1] - 2026-11-30
 

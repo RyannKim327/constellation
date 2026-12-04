@@ -98,6 +98,22 @@ generated tag is
 data should be an SVG file. Without a call, the link is emitted with an empty
 data URL.
 
+## PWA manifest and service worker
+
+Call `constellation.SetPWA` once to add the PWA tags to every rendered page:
+a manifest link, a theme color, and a small service-worker registration script.
+
+```go
+constellation.SetPWA(constellation.PWASettings{
+    Manifest:      "/manifest.webmanifest",
+    ThemeColor:    "#0f172a",
+    ServiceWorker: "/sw.js",
+})
+```
+
+Each field is optional. `constellation init --pwa` generates a starter app with
+this call, a manifest, PNG icons, and a service worker already wired up.
+
 ## Direct page writing
 
 Handlers normally go through `WebParser`, which forwards `Endpoint.Meta` to

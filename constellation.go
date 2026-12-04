@@ -11,8 +11,14 @@ import (
 	"github.com/RyannKim327/constellation/middleware"
 )
 
+type PWASettings = middleware.PWAConfig
+
 func SetFavicon(logo []byte) {
 	middleware.Favicon = base64.StdEncoding.EncodeToString(logo)
+}
+
+func SetPWA(settings PWASettings) {
+	middleware.SetPWA(settings)
 }
 
 func NewHandler(css []byte) http.Handler {

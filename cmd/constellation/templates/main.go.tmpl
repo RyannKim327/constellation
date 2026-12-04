@@ -1,0 +1,36 @@
+package main
+
+import (
+	"embed"
+
+	"github.com/RyannKim327/constellation"
+)
+
+//go:embed all:static
+var assets embed.FS
+
+func main() {
+	css, err := assets.ReadFile("static/styles.css")
+	if err != nil {
+		panic(err)
+	}
+
+	logo, err := assets.ReadFile("static/logo.svg")
+	if err != nil {
+		panic(err)
+	}
+
+	constellation.AddEndpoint(constellation.Endpoint{
+		Path:       "/",
+		Method:     constellation.GET,
+		Permission: constellation.Unauthenticated,
+		Title:      {{ quote .Title }},
+		Handler: constellation.HandlerSetup{
+			Web: func(r *constellation.Request) string {
+				return {{ quote .PageHTML }}
+			},
+		},
+	})
+
+	constellation.StartServer(css, logo)
+}

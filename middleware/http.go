@@ -3,7 +3,9 @@ package middleware
 import (
 	"encoding/json"
 	"fmt"
+	"html"
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -22,14 +24,25 @@ type Metadata struct {
 	Charset string
 }
 
+type PWAConfig struct {
+	Manifest      string
+	ThemeColor    string
+	ServiceWorker string
+}
+
 var (
 	Favicon    string
 	stylesheet string
+	pwaConfig  *PWAConfig
 )
 
 // TODO: SetStylesheet provides the CSS processed by the Tailwind browser runtime.
 func SetStylesheet(css string) {
 	stylesheet = css
+}
+
+func SetPWA(config PWAConfig) {
+	pwaConfig = &config
 }
 
 func SendApi(w http.ResponseWriter, data map[string]any) {
@@ -40,7 +53,7 @@ func WebParser(w http.ResponseWriter, meta []Metadata, title string, html string
 	return WebPage(w, meta, http.StatusOK, title, html)
 }
 
-func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, html string) (int, error) {
+func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, body string) (int, error) {
 	metadata := []string{}
 
 	for _, m := range meta {
@@ -62,6 +75,22 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, h
 		metadata = append(metadata, data)
 	}
 
+	pwa := []string{}
+	if pwaConfig != nil {
+		if pwaConfig.Manifest != "" {
+			pwa = append(pwa, fmt.Sprintf(`<link rel="manifest" href="%s">`, html.EscapeString(pwaConfig.Manifest)))
+		}
+		if pwaConfig.ThemeColor != "" {
+			pwa = append(pwa, fmt.Sprintf(`<meta name="theme-color" content="%s">`, html.EscapeString(pwaConfig.ThemeColor)))
+		}
+		if pwaConfig.ServiceWorker != "" {
+			pwa = append(pwa, fmt.Sprintf(
+				`<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register(%s); }); }</script>`,
+				strconv.Quote(pwaConfig.ServiceWorker),
+			))
+		}
+	}
+
 	if status == 0 {
 		status = http.StatusOK
 	}
@@ -78,12 +107,17 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, h
 
 	_html := fmt.Sprintf(`<!DOCTYPE html>
 		<html lang="en">
+		  <!--  ___  _____  _  _  ___  ____  ____  __    __      __   ____  ____  _____  _  _   -->
+ 			<!-- / __)(  _  )( \( )/ __)(_  _)( ___)(  )  (  )    /__\ (_  _)(_  _)(  _  )( \( )  -->
+			<!--( (__  )(_)(  )  ( \__ \  )(   )__)  )(__  )(__  /(__)\  )(   _)(_  )(_)(  )  (   -->
+ 			<!-- \___)(_____)(_)\_)(___/ (__) (____)(____)(____)(__)(__)(__) (____)(_____)(_)\_)  -->
 		  <!-- Constellation -->
 		  <!-- A framework developed with Go language -->
   		<!-- Developed by Ryann Kim Sesgundo -->
   		<head>
     		<meta charset="UTF-8">
     		<meta name="viewport" content="width=device-width, initial-scale=1">
+    		%s
     		%s
     		<title>%s</title>
     		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -94,6 +128,6 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, h
     		<main>%s</main>
   		</body>
 		</html>
-		`, strings.Join(metadata, " "), title, stylesheet, Favicon, html)
+		`, strings.Join(metadata, " "), strings.Join(pwa, " "), title, stylesheet, Favicon, body)
 	return w.Write([]byte(_html))
 }
