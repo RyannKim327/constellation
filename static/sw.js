@@ -1,4 +1,4 @@
-const CACHE = "constellation-web-1.3.0";
+const CACHE = "constellation-web-1.3.1";
 const ASSETS = ["/", "/docs", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {

@@ -34,6 +34,7 @@ func handler(r *constellation.Request) string {
 		routeRow("/docs/getting-started", "Getting started"),
 		routeRow("/docs/routing", "Routing guide"),
 		routeRow("/docs/elements", "Elements guide"),
+		routeRow("/docs/static", "Static files guide"),
 		routeRow("/docs/styling", "Styling guide"),
 	}
 
@@ -140,6 +141,7 @@ func handler(r *constellation.Request) string {
 							routes[2],
 							routes[3],
 							routes[4],
+							routes[5],
 						},
 					}),
 				},

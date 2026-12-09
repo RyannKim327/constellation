@@ -91,21 +91,42 @@ It watches `.go`, `.css`, and `.md` files and serves the app on the same port.
 Set `PORT` to use a different port. The CLI can also be run from source with
 `go run github.com/RyannKim327/constellation/cmd/constellation dev`.
 
-## Adding styles
+## Static files
 
-Embed a CSS file and pass its bytes to `StartServer`:
+Constellation serves the `./static` directory at `/static/` by default, so a file
+at `static/img.png` is available from `/static/img.png`:
 
 ```go
-//go:embed static/styles.css
-var stylesheet []byte
+elements.Img(constellation.WebComponent{
+    Attributes: map[string]string{"src": "/static/img.png", "alt": "My image"},
+})
+```
+
+Use `constellation.SetStaticDir("assets")` to serve a different directory, or
+`constellation.SetStaticDir("")` to disable automatic serving. See
+[Static files](static.md) for URL mapping, custom prefixes, and caveats.
+
+## Adding styles
+
+Read the stylesheet from disk and pass its bytes to `StartServer`:
+
+```go
+import (
+    "os"
+
+    "github.com/RyannKim327/constellation"
+)
 
 func main() {
-    // ... register endpoints ...
-    constellation.StartServer(stylesheet, nil)
+    css, _ := os.ReadFile("static/styles.css")
+    logo, _ := os.ReadFile("static/logo.svg")
+
+    constellation.StartServer(css, logo)
 }
 ```
 
-See [Styling](styling.md) for details.
+You can also embed the files with `embed.FS` when you want a single
+self-contained binary. See [Styling](styling.md) for details.
 
 ## Metadata and favicon
 

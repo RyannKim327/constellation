@@ -1,12 +1,46 @@
 # Styling
 
-The site stylesheet lives in `static/styles.css`. It is embedded into the
-binary at build time, so the server has no runtime file dependency for CSS.
+The site stylesheet lives in `static/styles.css` and is passed to `StartServer`
+so the page wrapper can inject it into every page.
 
-## Embedding static files with `embed.FS`
+## Serving static files
 
-Static assets are embedded at compile time. The `all:` prefix includes every
-file under `static/`, including dotfiles.
+By default Constellation serves the `./static` directory at `/static/`. Put an
+image at `static/img.png` and reference it from a page. See
+[Static files](static.md) for custom directories, URL prefixes, and caching.
+
+```go
+elements.Img(constellation.WebComponent{
+    Attributes: map[string]string{"src": "/static/img.png", "alt": "My image"},
+})
+```
+
+Change the directory with `constellation.SetStaticDir("assets")` (served at
+`/assets/` is not automatic; the URL stays `/static/` unless you register your
+own handler), or disable automatic serving with `constellation.SetStaticDir("")`.
+
+## Loading the stylesheet
+
+For a simple app, read the files from disk:
+
+```go
+import (
+    "os"
+
+    "github.com/RyannKim327/constellation"
+)
+
+func main() {
+    css, _ := os.ReadFile("static/styles.css")
+    logo, _ := os.ReadFile("static/logo.svg")
+
+    constellation.StartServer(css, logo)
+}
+```
+
+You can also embed assets with `embed.FS` when you want a single self-contained
+binary (note: embedded files are bundled at build time, not served as URLs by
+default):
 
 ```go
 import (
@@ -19,27 +53,16 @@ import (
 var StaticFS embed.FS
 
 func main() {
-    css, err := StaticFS.ReadFile("static/styles.css")
-    if err != nil {
-        panic(err)
-    }
-
-    logo, err := StaticFS.ReadFile("static/logo.svg")
-    if err != nil {
-        panic(err)
-    }
+    css, _ := StaticFS.ReadFile("static/styles.css")
+    logo, _ := StaticFS.ReadFile("static/logo.svg")
     constellation.StartServer(css, logo)
 }
 ```
 
 `StartServer` calls `middleware.SetStylesheet`, and `middleware.WebParser`
 writes that CSS in a `<style type="text/tailwindcss">` block in every page, so
-the stylesheet can use Tailwind features. Only `styles.css` is injected
-automatically; other files under `static/` are embedded but are not served as
-separate URLs yet. `static/logo.svg` is the exception: read its bytes and pass
-them as the second argument to `StartServer` to put it in every page's icon link.
-See
-[Metadata and favicon](metadata.md) for a full example.
+the stylesheet can use Tailwind features. `logo` is base64-embedded as the page
+icon; see [Metadata and favicon](metadata.md) for details.
 
 ## Tailwind CSS
 

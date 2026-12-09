@@ -7,7 +7,7 @@ people using the framework live in [docs/](../docs/) and are published at
 ## Setup
 
 You need Go 1.27 or newer. The app imports the framework as a normal module
-dependency (`github.com/RyannKim327/constellation v1.3.0`), so no sibling
+dependency (`github.com/RyannKim327/constellation v1.3.1`), so no sibling
 checkout is required.
 
 ```bash
@@ -42,6 +42,9 @@ new app with the same PWA wiring this repository uses.
 | `static/icon-192.png`         | Install icon (192x192).                             |
 | `static/icon-512.png`         | Install icon (512x512).                             |
 | `contrib/`                    | Contributor notes (not published on the site).      |
+
+The framework serves `./static` at `/static/` automatically. This app also embeds
+the same files so the binary stays self-contained.
 
 ## Before submitting
 
