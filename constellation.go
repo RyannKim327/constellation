@@ -13,6 +13,14 @@ import (
 
 type PWASettings = middleware.PWAConfig
 
+var staticDir = ""
+
+// SetStaticDir sets the local directory served at /static/.
+// Set it to "" to disable automatic static file serving.
+func SetStaticDir(dir string) {
+	staticDir = dir
+}
+
 func SetFavicon(logo []byte) {
 	middleware.Favicon = base64.StdEncoding.EncodeToString(logo)
 }
@@ -57,6 +65,10 @@ func NewHandler(css []byte) http.Handler {
 				middleware.WebParser(w, endpoint.Meta, endpoint.Title, endpoint.Handler.Web(request))
 			}
 		})
+	}
+
+	if staticDir != "" {
+		serve.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir(staticDir))))
 	}
 
 	serve.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

@@ -111,22 +111,36 @@ go.mod
 ```go
 package main
 
-import "github.com/RyannKim327/constellation"
+import (
+    "os"
+
+    "github.com/RyannKim327/constellation"
+    "github.com/RyannKim327/constellation/elements"
+)
 
 func main() {
+    css, _ := os.ReadFile("static/styles.css")
+    logo, _ := os.ReadFile("static/logo.svg")
+
     constellation.AddEndpoint(constellation.Endpoint{
-        Path:       "/",
-        Method:     constellation.GET,
-        Permission: constellation.Unauthenticated,
-        Title:      "Home",
+        Path:  "/",
+        Title: "Home",
         Handler: constellation.HandlerSetup{
             Web: func(r *constellation.Request) string {
-                return "<h1>Hello, Constellation</h1>"
+                return elements.Main(constellation.WebComponent{
+                    Children: []any{
+                        elements.H1(constellation.WebComponent{Text: "Hello, Constellation"}),
+                        // Files in ./static are served at /static/ automatically.
+                        elements.Img(constellation.WebComponent{
+                            Attributes: map[string]string{"src": "/static/img.png", "alt": "My image"},
+                        }),
+                    },
+                })
             },
         },
     })
 
-    constellation.StartServer(nil, nil)
+    constellation.StartServer(css, logo)
 }
 ```
 
@@ -134,11 +148,15 @@ func main() {
 `METHOD path` pattern and renders the handler's return value through
 `middleware.WebParser`, which passes `Endpoint.Meta` to the page wrapper.
 
-## Styling
+## Static files and styling
 
-`static/styles.css` is embedded with `embed.FS` and passed to `StartServer`.
-The page wrapper loads the Tailwind CSS v4 browser build, so utility classes can
-be set through a component's `Class` field and theme tokens can be defined with
+Files in `./static` are served automatically at `/static/` (for example,
+`static/img.png` is available as `/static/img.png`). Set a different directory
+with `constellation.SetStaticDir("static")`, or pass `""` to disable it.
+
+`static/styles.css` can be read from disk and passed to `StartServer`; the page
+wrapper loads the Tailwind CSS v4 browser build, so utility classes can be set
+through a component's `Class` field and theme tokens can be defined with
 `@theme`. See [the styling guide](docs/styling.md) for the full setup.
 
 ## Metadata and favicon
