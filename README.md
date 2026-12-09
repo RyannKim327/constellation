@@ -6,7 +6,7 @@ result in a complete page. It has no third-party Go dependencies.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.3.1.
+Current version: v1.3.2.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `elements` for every common tag
@@ -68,11 +68,11 @@ previous server running. Use `constellation -v` to print the version.
 
 ### Web
 
-| Path            | Description                              |
-| --------------- | ---------------------------------------- |
-| `/`             | Landing page and element examples.       |
-| `/docs`         | Documentation index.                     |
-| `/docs/<slug>`  | One page per Markdown file in `docs/`.    |
+| Path           | Description                            |
+| -------------- | -------------------------------------- |
+| `/`            | Landing page and element examples.     |
+| `/docs`        | Documentation index.                   |
+| `/docs/<slug>` | One page per Markdown file in `docs/`. |
 
 ### User documentation
 

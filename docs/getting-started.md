@@ -97,7 +97,7 @@ Constellation serves the `./static` directory at `/static/` by default, so a fil
 at `static/img.png` is available from `/static/img.png`:
 
 ```go
-elements.Img(constellation.WebComponent{
+element.Img(constellation.WebComponent{
     Attributes: map[string]string{"src": "/static/img.png", "alt": "My image"},
 })
 ```
