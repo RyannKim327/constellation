@@ -1,6 +1,16 @@
 # Changelog
 
-All notable changes to Constellation are documented here. The current version is v1.3.0.
+All notable changes to Constellation are documented here. The current version is v1.3.1.
+
+## [1.3.1] - 2026-12-09
+
+### Fixed
+
+- Automatic static file serving now defaults to the `./static` directory at `/static/`, as documented. Previously it was disabled unless `constellation.SetStaticDir` was called.
+
+### Changed
+
+- Bumped the framework version to v1.3.1.
 
 ## [1.3.0] - 2026-12-04
 

@@ -6,7 +6,7 @@ result in a complete page. It has no third-party Go dependencies.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.3.0.
+Current version: v1.3.1.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `elements` for every common tag
@@ -82,6 +82,7 @@ previous server running. Use `constellation -v` to print the version.
 - [Elements](docs/elements.md)
 - [Rendering](docs/rendering.md)
 - [Metadata and favicon](docs/metadata.md)
+- [Static files](docs/static.md)
 - [Styling](docs/styling.md)
 
 ### Contributing
@@ -152,7 +153,9 @@ func main() {
 
 Files in `./static` are served automatically at `/static/` (for example,
 `static/img.png` is available as `/static/img.png`). Set a different directory
-with `constellation.SetStaticDir("static")`, or pass `""` to disable it.
+with `constellation.SetStaticDir("static")`, or pass `""` to disable it. See
+[the static files guide](docs/static.md) for URL mapping, custom prefixes,
+embedded assets, and caching.
 
 `static/styles.css` can be read from disk and passed to `StartServer`; the page
 wrapper loads the Tailwind CSS v4 browser build, so utility classes can be set

@@ -6,7 +6,8 @@ so the page wrapper can inject it into every page.
 ## Serving static files
 
 By default Constellation serves the `./static` directory at `/static/`. Put an
-image at `static/img.png` and reference it from a page:
+image at `static/img.png` and reference it from a page. See
+[Static files](static.md) for custom directories, URL prefixes, and caching.
 
 ```go
 elements.Img(constellation.WebComponent{

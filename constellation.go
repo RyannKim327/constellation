@@ -13,7 +13,7 @@ import (
 
 type PWASettings = middleware.PWAConfig
 
-var staticDir = ""
+var staticDir = "static"
 
 // SetStaticDir sets the local directory served at /static/.
 // Set it to "" to disable automatic static file serving.
