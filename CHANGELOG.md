@@ -17,6 +17,10 @@ All notable changes to Constellation are documented here. The current version is
 - The generated service worker only caches manifest, icon, and `/static/` assets, and clears its caches on a `constellation:clear-cache` message.
 - Added request timeouts to `StartServer`.
 
+### Fixed
+
+- Tailwind utilities are generated even when the app stylesheet contains its own `@import` rules, such as a web font. The browser build skips its automatic `@import "tailwindcss"` as soon as any import is present, so the page wrapper now adds the Tailwind import when it is missing.
+
 ### Changed
 
 - Global framework state (`Endpoints`, error pages, static directory, stylesheet, PWA config, and favicon) is now synchronised with `sync.RWMutex`.

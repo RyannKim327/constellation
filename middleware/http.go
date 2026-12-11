@@ -20,10 +20,14 @@ const (
 )
 
 const (
-	// tailwindVersion is pinned so the Subresource Integrity hash below stays
-	// valid. Update both constants together when upgrading the browser build.
 	tailwindVersion = "4"
 	tailwindURL     = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@" + tailwindVersion
+
+	// tailwindImport is written before the app stylesheet. The browser build
+	// only adds its own `@import "tailwindcss"` when the stylesheet contains
+	// no @import at all, so a stylesheet that imports anything else (web fonts,
+	// for example) would otherwise generate no utility classes.
+	tailwindImport = "@import \"tailwindcss\";\n"
 
 	defaultContentSecurityPolicy = "default-src 'self'; " +
 		"script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
@@ -88,6 +92,29 @@ func SetPWA(config PWAConfig) {
 	stateMu.Lock()
 	pwaConfig = config
 	stateMu.Unlock()
+}
+
+// withTailwindImport makes sure the stylesheet imports Tailwind itself. The
+// browser build skips its automatic import as soon as the stylesheet contains
+// any @import rule, which would silently disable every utility class.
+func withTailwindImport(css string) string {
+	if hasTailwindImport(css) {
+		return css
+	}
+	return tailwindImport + css
+}
+
+func hasTailwindImport(css string) bool {
+	normalized := strings.ToLower(strings.Join(strings.Fields(css), " "))
+	for _, quote := range []string{`"`, `'`} {
+		for _, prefix := range []string{"@import ", "@import url("} {
+			if strings.Contains(normalized, prefix+quote+"tailwindcss"+quote) ||
+				strings.Contains(normalized, prefix+quote+"tailwindcss/") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func SendApi(w http.ResponseWriter, data map[string]any) {
@@ -157,6 +184,8 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
 		title = "My Constellation App"
 	}
 
+	css = withTailwindImport(css)
+
 	// CSS is inserted into a raw-text <style> element. Escaping the "</"
 	// sequence keeps the stylesheet from closing the element early without
 	// mangling normal CSS.
@@ -173,10 +202,7 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
 
 	_html := fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
-  <!--  ___  _____  _  _  ___  ____  ____  __    __      __   ____  ____  _____  _  _   -->
-  <!-- / __)(  _  )( \( )/ __)(_  _)( ___)(  )  (  )    /__\ (_  _)(_  _)(  _  )( \( )  -->
-  <!--( (__  )(_)(  )  ( \__ \  )(   )__)  )(__  )(__  /(__)\  )(   _)(_  )(_)(  )  (   -->
-  <!-- \___)(_____)(_)\_)(___/ (__) (____)(____)(____)(__)(__)(__) (____)(_____)(_)\_)  -->
+  
   <!-- Constellation -->
   <!-- A framework developed with Go language -->
   <!-- Developed by Ryann Kim Sesgundo -->
@@ -186,7 +212,7 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
     %s
     %s
     <title>%s</title>
-    <script src="%s" crossorigin="anonymous"></script>
+    <script src="%s"></script>
     <style type="text/tailwindcss">%s</style>
     <link rel="icon" type="%s" href="data:%s;base64,%s">
   </head>
