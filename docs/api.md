@@ -10,7 +10,7 @@ An API handler has the signature `func(r *constellation.Request, w constellation
 constellation.AddEndpoint(constellation.Endpoint{
     Path:       "/api/hello",
     Method:     constellation.GET,
-    Permission: constellation.Unauthenticated,
+    Permission: constellation.Public,
     Handler: constellation.HandlerSetup{
         Api: func(r *constellation.Request, w constellation.Response) {
             w.Header().Set("Content-Type", "application/json")
@@ -26,7 +26,8 @@ constellation.AddEndpoint(constellation.Endpoint{
 
 ## Write JSON
 
-`middleware.SendApi` encodes a value as JSON:
+`middleware.SendApi` sets `Content-Type: application/json; charset=utf-8` and
+encodes a value as JSON:
 
 ```go
 import "github.com/RyannKim327/constellation/middleware"
@@ -34,14 +35,9 @@ import "github.com/RyannKim327/constellation/middleware"
 middleware.SendApi(w, map[string]any{"message": "Hello"})
 ```
 
-It uses `json.Encoder.Encode`, which appends a newline and does not set the content type. Set the header before calling it:
-
-```go
-w.Header().Set("Content-Type", "application/json")
-middleware.SendApi(w, map[string]any{"message": "Hello"})
-```
-
-Write the body yourself when you need control over encoding errors or status codes:
+It marshals the map before writing, so encoding failures produce a `500`
+response instead of a truncated body. Write the body yourself when you need more
+control over headers or status codes:
 
 ```go
 payload, err := json.Marshal(map[string]any{"message": "Created"})
@@ -127,7 +123,7 @@ func main() {
     constellation.AddEndpoint(constellation.Endpoint{
         Path:       "/api/echo",
         Method:     constellation.POST,
-        Permission: constellation.Unauthenticated,
+        Permission: constellation.Public,
         Handler: constellation.HandlerSetup{
             Api: echo,
         },
@@ -163,7 +159,7 @@ curl -i -X POST -H 'Content-Type: application/json' \
 
 ## Current limits
 
-Permission values are enforced before a handler runs. `Unauthenticated` is public, while `Authenticated` and `Authorized` depend on the checks configured in `middleware/access-controller.go` and return `403 Forbidden` by default. There are no built-in helpers for authentication, CORS, or API versioning; use the standard `net/http` APIs inside a handler for those. `SendApi` only encodes JSON, so headers and status codes remain your responsibility.
+Permission values are enforced before a handler runs. `Public` is open to everyone, while `AuthOnly` and `AdminOnly` depend on the checks configured in `middleware/access-controller.go` and return `403 Forbidden` by default. There are no built-in helpers for authentication, CORS, or API versioning; use the standard `net/http` APIs inside a handler for those. `SendApi` sets the JSON content type and encodes the map, but status codes and other headers remain your responsibility.
 
 ## See also
 

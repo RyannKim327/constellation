@@ -8,7 +8,7 @@ import (
 var SampleApi = constellation.Endpoint{
 	Path:       "/api",
 	Method:     constellation.GET,
-	Permission: constellation.Unauthenticated,
+	Permission: constellation.Public,
 	Handler: constellation.HandlerSetup{
 		Api: api,
 	},

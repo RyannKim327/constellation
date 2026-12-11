@@ -26,7 +26,7 @@ type HandlerSetup struct {
 | `Path`       | no       | URL path. Defaults to `/`.                       |
 | `Method`     | no       | HTTP method. Defaults to `GET`.                  |
 | `Handler`    | yes      | Web and/or Api callbacks for the endpoint.       |
-| `Permission` | no       | Access label. Defaults to empty when omitted.    |
+| `Permission` | no       | Access label. Defaults to `Public`.              |
 | `Title`      | no       | Page title. Falls back to `My Constellation App`.|
 | `Meta`       | no       | `<meta>` tags for the page `<head>`.             |
 
@@ -36,7 +36,7 @@ type HandlerSetup struct {
 constellation.AddEndpoint(constellation.Endpoint{
     Path:       "/hello",
     Method:     constellation.GET,
-    Permission: constellation.Unauthenticated,
+    Permission: constellation.Public,
     Title:      "Hello",
     Handler: constellation.HandlerSetup{
         Web: func(r *constellation.Request) string {
@@ -86,10 +86,17 @@ constellation.AddEndpoint(constellation.Endpoint{
 ## Defaults, permissions, and error pages
 
 `AddEndpoint` fills in `/` for an empty path, `GET` for an empty method, and
-`Unauthenticated` for an empty permission. Permission values are checked before
-handlers run: public endpoints are always allowed, while `Authenticated` and
-`Authorized` endpoints depend on `middleware.AuthenticatedCheck` and
-`middleware.AuthorizedCheck` and return `403 Forbidden` when denied.
+`Public` for an empty permission. Permission values are checked before handlers
+run: public endpoints are always allowed, while `AuthOnly` and `AdminOnly`
+endpoints depend on `middleware.AuthenticatedCheck` and
+`middleware.AuthorizedCheck` and return `403 Forbidden` when denied. The older
+names `Unauthenticated`, `Authenticated`, and `Authorized` remain as aliases for
+`Public`, `AuthOnly`, and `AdminOnly`.
+
+Access checks only run for endpoints registered through `AddEndpoint`. If a
+handler mounts its own `http.ServeMux` or delegates to another handler, that code
+is responsible for its own authorization. The built-in `/static/` route is
+public.
 
 Unmatched paths return `404 Not Found`. Both status codes render an HTML body
 wrapped by the page parser. Register the built-in pages, or your own

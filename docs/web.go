@@ -24,7 +24,7 @@ func Register(fsys embed.FS) {
 	constellation.AddEndpoint(constellation.Endpoint{
 		Path:       "/docs",
 		Method:     constellation.GET,
-		Permission: constellation.Unauthenticated,
+		Permission: constellation.Public,
 		Title:      "Documentation · Constellation",
 		Handler: constellation.HandlerSetup{
 			Web: indexPage,
@@ -36,7 +36,7 @@ func Register(fsys embed.FS) {
 		constellation.AddEndpoint(constellation.Endpoint{
 			Path:       "/docs/" + doc.Slug,
 			Method:     constellation.GET,
-			Permission: constellation.Unauthenticated,
+			Permission: constellation.Public,
 			Title:      doc.Title + " · Constellation",
 			Handler: constellation.HandlerSetup{
 				Web: func(r *constellation.Request) string {

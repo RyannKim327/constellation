@@ -9,7 +9,7 @@ import (
 var Index = constellation.Endpoint{
 	Path:       "/",
 	Method:     constellation.GET,
-	Permission: constellation.Unauthenticated,
+	Permission: constellation.Public,
 	Handler: constellation.HandlerSetup{
 		Web: handler,
 	},
