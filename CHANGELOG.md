@@ -2,7 +2,7 @@
 
 All notable changes to Constellation are documented here. The current version is v1.3.4.
 
-## [1.3.4] - 2026-12-11
+## [1.4.0] - 2026-12-11
 
 ### Security
 
@@ -24,7 +24,7 @@ All notable changes to Constellation are documented here. The current version is
 ### Changed
 
 - Global framework state (`Endpoints`, error pages, static directory, stylesheet, PWA config, and favicon) is now synchronised with `sync.RWMutex`.
-- Bumped the framework version to v1.3.4.
+- Bumped the framework version to v1.4.0.
 
 ## [1.3.2] - 2026-12-09
 

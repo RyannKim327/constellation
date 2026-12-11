@@ -20,15 +20,6 @@ const (
 )
 
 const (
-	tailwindVersion = "4"
-	tailwindURL     = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@" + tailwindVersion
-
-	// tailwindImport is written before the app stylesheet. The browser build
-	// only adds its own `@import "tailwindcss"` when the stylesheet contains
-	// no @import at all, so a stylesheet that imports anything else (web fonts,
-	// for example) would otherwise generate no utility classes.
-	tailwindImport = "@import \"tailwindcss\";\n"
-
 	defaultContentSecurityPolicy = "default-src 'self'; " +
 		"script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
 		"style-src 'self' 'unsafe-inline'; " +
@@ -101,7 +92,7 @@ func withTailwindImport(css string) string {
 	if hasTailwindImport(css) {
 		return css
 	}
-	return tailwindImport + css
+	return css
 }
 
 func hasTailwindImport(css string) bool {
@@ -201,8 +192,7 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
 	w.WriteHeader(status)
 
 	_html := fmt.Sprintf(`<!DOCTYPE html>
-<html lang="en">
-  
+<html lang="en">  
   <!-- Constellation -->
   <!-- A framework developed with Go language -->
   <!-- Developed by Ryann Kim Sesgundo -->
@@ -212,7 +202,7 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
     %s
     %s
     <title>%s</title>
-    <script src="%s"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">%s</style>
     <link rel="icon" type="%s" href="data:%s;base64,%s">
   </head>
@@ -220,6 +210,6 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
     <main>%s</main>
   </body>
 </html>
-`, strings.Join(metadata, " "), strings.Join(pwaTags, " "), html.EscapeString(title), tailwindURL, css, html.EscapeString(faviconMime), html.EscapeString(faviconMime), html.EscapeString(favicon), body)
+`, strings.Join(metadata, " "), strings.Join(pwaTags, " "), html.EscapeString(title), css, html.EscapeString(faviconMime), html.EscapeString(faviconMime), html.EscapeString(favicon), body)
 	return w.Write([]byte(_html))
 }

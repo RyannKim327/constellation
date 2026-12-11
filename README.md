@@ -6,7 +6,7 @@ result in a complete page. It has no third-party Go dependencies.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.3.4.
+Current version: v1.4.0.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `elements` for every common tag
