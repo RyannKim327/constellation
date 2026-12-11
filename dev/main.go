@@ -2,8 +2,6 @@ package dev
 
 import (
 	"context"
-	"errors"
-	"flag"
 	"fmt"
 	"log"
 	"net"
@@ -14,29 +12,7 @@ import (
 	"time"
 )
 
-func Run(args ...string) {
-	flags := flag.NewFlagSet("dev", flag.ContinueOnError)
-	flags.SetOutput(os.Stderr)
-	flags.Usage = func() {
-		out := flags.Output()
-		fmt.Fprintln(out, "Usage: constellation dev [--host address]")
-		fmt.Fprintln(out)
-		fmt.Fprintln(out, "Flags:")
-		flags.PrintDefaults()
-	}
-
-	defaultHost := os.Getenv("HOST")
-	if defaultHost == "" {
-		defaultHost = "127.0.0.1"
-	}
-	host := flags.String("host", defaultHost, "host or interface to bind (use 0.0.0.0 to expose on the network)")
-	if err := flags.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return
-		}
-		log.Fatal(err)
-	}
-
+func Run() {
 	root, err := findModuleRoot()
 	if err != nil {
 		log.Fatal(err)
@@ -74,13 +50,13 @@ func Run(args ...string) {
 
 	hub := newReloadHub()
 	server := &http.Server{
-		Addr:              net.JoinHostPort(*host, port),
+		Addr:              net.JoinHostPort("", port),
 		Handler:           newProxy(appPort, hub),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
 	go func() {
-		log.Printf("hot reload ready at http://%s (watching .go, .css, .md)", server.Addr)
+		log.Printf("hot reload ready at http://localhost:%s (watching .go, .css, .md)", port)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatal(err)
 		}

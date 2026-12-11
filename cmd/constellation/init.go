@@ -217,16 +217,13 @@ func renderTemplate(name string, data templateData) ([]byte, error) {
 func writeFile(root, name string, body []byte, force bool) (bool, error) {
 	target := filepath.Join(root, name)
 
-	exists := false
-	if _, err := os.Stat(target); err == nil {
-		exists = true
-	} else if !os.IsNotExist(err) {
-		return false, err
-	}
-
-	if exists && !force {
-		fmt.Printf("skip %s (already exists)\n", name)
-		return false, nil
+	if !force {
+		if _, err := os.Stat(target); err == nil {
+			fmt.Printf("skip %s (already exists)\n", name)
+			return false, nil
+		} else if !os.IsNotExist(err) {
+			return false, err
+		}
 	}
 
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
@@ -236,11 +233,7 @@ func writeFile(root, name string, body []byte, force bool) (bool, error) {
 		return false, err
 	}
 
-	if exists {
-		fmt.Printf("overwrite %s\n", name)
-	} else {
-		fmt.Printf("create %s\n", name)
-	}
+	fmt.Printf("create %s\n", name)
 	return true, nil
 }
 

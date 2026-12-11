@@ -22,9 +22,8 @@ Markdown.
 ## Endpoints
 
 Register endpoints in `main.go` before `StartServer`. Set `Title` so the page
-has a useful title. Use `Public` for public endpoints (`AuthOnly` and `AdminOnly`
-for protected ones); those checks are configured in
-`middleware/access-controller.go`.
+has a useful title. Use `Unauthenticated` for public endpoints; private endpoints
+need checks configured in `middleware/access-controller.go`.
 
 ## Style and checks
 

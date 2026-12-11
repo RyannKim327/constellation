@@ -5,21 +5,9 @@ import "net/http"
 type Permission string
 
 const (
-	// Public endpoints are available to everyone, including anonymous users.
-	Public Permission = "__public__"
-	// AuthOnly endpoints require a signed-in user.
-	AuthOnly Permission = "__private__"
-	// AdminOnly endpoints require an authenticated user that also passes the
-	// authorized check.
-	AdminOnly Permission = "__protected__"
-
-	// Deprecated: use Public. Unauthenticated reads as "anonymous only" to
-	// many developers, but it actually means "no access check".
-	Unauthenticated = Public
-	// Deprecated: use AuthOnly.
-	Authenticated = AuthOnly
-	// Deprecated: use AdminOnly.
-	Authorized = AdminOnly
+	Unauthenticated Permission = "__public__"
+	Authenticated   Permission = "__private__"
+	Authorized      Permission = "__protected__"
 )
 
 type AccessCheck func(r *http.Request) bool
@@ -31,11 +19,11 @@ var (
 
 func AccessController(permission Permission, r *http.Request) bool {
 	switch permission {
-	case "", Public:
+	case "", Unauthenticated:
 		return true
-	case AuthOnly:
+	case Authenticated:
 		return AuthenticatedCheck != nil && AuthenticatedCheck(r)
-	case AdminOnly:
+	case Authorized:
 		return AuthenticatedCheck != nil && AuthorizedCheck != nil && AuthenticatedCheck(r) && AuthorizedCheck(r)
 	default:
 		return false

@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"sync"
 )
 
 type MetadataName string
@@ -17,19 +16,6 @@ const (
 	DESCRIPTION MetadataName = "description"
 	GENERATOR   MetadataName = "generator"
 	KEYWORDS    MetadataName = "keywords"
-)
-
-const (
-	defaultContentSecurityPolicy = "default-src 'self'; " +
-		"script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
-		"style-src 'self' 'unsafe-inline'; " +
-		"img-src 'self' data:; " +
-		"font-src 'self' data:; " +
-		"connect-src 'self'; " +
-		"object-src 'none'; " +
-		"base-uri 'self'; " +
-		"frame-ancestors 'none'; " +
-		"form-action 'self'"
 )
 
 type Metadata struct {
@@ -45,79 +31,22 @@ type PWAConfig struct {
 }
 
 var (
-	stateMu sync.RWMutex
-
-	// Favicon holds the base64-encoded favicon. Prefer SetFaviconData over
-	// writing this variable directly so page renders see a consistent value.
-	Favicon               string
-	faviconType           = "image/svg+xml"
-	stylesheet            string
-	pwaConfig             PWAConfig
-	contentSecurityPolicy = defaultContentSecurityPolicy
+	Favicon    string
+	stylesheet string
+	pwaConfig  *PWAConfig
 )
 
-// SetContentSecurityPolicy overrides the CSP header written by WebPage. Pass
-// an empty string to omit the header entirely.
-func SetContentSecurityPolicy(policy string) {
-	stateMu.Lock()
-	contentSecurityPolicy = policy
-	stateMu.Unlock()
-}
-
-// SetStylesheet provides the CSS processed by the Tailwind browser runtime.
+// TODO: SetStylesheet provides the CSS processed by the Tailwind browser runtime.
 func SetStylesheet(css string) {
-	stateMu.Lock()
 	stylesheet = css
-	stateMu.Unlock()
-}
-
-// SetFaviconData stores an already base64-encoded favicon and its media type.
-func SetFaviconData(mediaType, encoded string) {
-	stateMu.Lock()
-	faviconType = mediaType
-	Favicon = encoded
-	stateMu.Unlock()
 }
 
 func SetPWA(config PWAConfig) {
-	stateMu.Lock()
-	pwaConfig = config
-	stateMu.Unlock()
-}
-
-// withTailwindImport makes sure the stylesheet imports Tailwind itself. The
-// browser build skips its automatic import as soon as the stylesheet contains
-// any @import rule, which would silently disable every utility class.
-func withTailwindImport(css string) string {
-	if hasTailwindImport(css) {
-		return css
-	}
-	return css
-}
-
-func hasTailwindImport(css string) bool {
-	normalized := strings.ToLower(strings.Join(strings.Fields(css), " "))
-	for _, quote := range []string{`"`, `'`} {
-		for _, prefix := range []string{"@import ", "@import url("} {
-			if strings.Contains(normalized, prefix+quote+"tailwindcss"+quote) ||
-				strings.Contains(normalized, prefix+quote+"tailwindcss/") {
-				return true
-			}
-		}
-	}
-	return false
+	pwaConfig = &config
 }
 
 func SendApi(w http.ResponseWriter, data map[string]any) {
-	payload, err := json.Marshal(data)
-	if err != nil {
-		http.Error(w, "failed to encode JSON response", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	_, _ = w.Write(append(payload, '\n'))
+	json.NewEncoder(w).Encode(data)
 }
 
 func WebParser(w http.ResponseWriter, meta []Metadata, title string, html string) (int, error) {
@@ -125,27 +54,20 @@ func WebParser(w http.ResponseWriter, meta []Metadata, title string, html string
 }
 
 func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, body string) (int, error) {
-	stateMu.RLock()
-	favicon := Favicon
-	faviconMime := faviconType
-	css := stylesheet
-	pwa := pwaConfig
-	csp := contentSecurityPolicy
-	stateMu.RUnlock()
+	metadata := []string{}
 
-	metadata := make([]string, 0, len(meta))
 	for _, m := range meta {
 		data := "<meta"
 		if m.Name != "" {
-			data = data + fmt.Sprintf(` name="%s"`, html.EscapeString(string(m.Name)))
+			data = data + fmt.Sprintf(` name="%s"`, m.Name)
 		}
 
 		if m.Charset != "" {
-			data = data + fmt.Sprintf(` charset="%s"`, html.EscapeString(m.Charset))
+			data = data + fmt.Sprintf(` charset="%s"`, m.Charset)
 		}
 
 		if m.Content != "" {
-			data = data + fmt.Sprintf(` content="%s"`, html.EscapeString(m.Content))
+			data = data + fmt.Sprintf(` content="%s"`, m.Content)
 		}
 
 		data = data + " >"
@@ -153,18 +75,20 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
 		metadata = append(metadata, data)
 	}
 
-	pwaTags := []string{}
-	if pwa.Manifest != "" {
-		pwaTags = append(pwaTags, fmt.Sprintf(`<link rel="manifest" href="%s">`, html.EscapeString(pwa.Manifest)))
-	}
-	if pwa.ThemeColor != "" {
-		pwaTags = append(pwaTags, fmt.Sprintf(`<meta name="theme-color" content="%s">`, html.EscapeString(pwa.ThemeColor)))
-	}
-	if pwa.ServiceWorker != "" {
-		pwaTags = append(pwaTags, fmt.Sprintf(
-			`<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register(%s); }); }</script>`,
-			strconv.Quote(pwa.ServiceWorker),
-		))
+	pwa := []string{}
+	if pwaConfig != nil {
+		if pwaConfig.Manifest != "" {
+			pwa = append(pwa, fmt.Sprintf(`<link rel="manifest" href="%s">`, html.EscapeString(pwaConfig.Manifest)))
+		}
+		if pwaConfig.ThemeColor != "" {
+			pwa = append(pwa, fmt.Sprintf(`<meta name="theme-color" content="%s">`, html.EscapeString(pwaConfig.ThemeColor)))
+		}
+		if pwaConfig.ServiceWorker != "" {
+			pwa = append(pwa, fmt.Sprintf(
+				`<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register(%s); }); }</script>`,
+				strconv.Quote(pwaConfig.ServiceWorker),
+			))
+		}
 	}
 
 	if status == 0 {
@@ -175,41 +99,35 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
 		title = "My Constellation App"
 	}
 
-	css = withTailwindImport(css)
-
-	// CSS is inserted into a raw-text <style> element. Escaping the "</"
-	// sequence keeps the stylesheet from closing the element early without
-	// mangling normal CSS.
-	css = strings.ReplaceAll(css, "</", "<\\/")
-
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
-	w.Header().Set("X-Frame-Options", "DENY")
-	if csp != "" {
-		w.Header().Set("Content-Security-Policy", csp)
-	}
+	w.Header().Set("X-Powered-By", "Constellation")
+	w.Header().Set("Developed-Under", "Master Piece of Paper")
+	w.Header().Set("Developed-By", "Ryann Kim Sesgundo")
 	w.WriteHeader(status)
 
 	_html := fmt.Sprintf(`<!DOCTYPE html>
-<html lang="en">  
-  <!-- Constellation -->
-  <!-- A framework developed with Go language -->
-  <!-- Developed by Ryann Kim Sesgundo -->
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    %s
-    %s
-    <title>%s</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <style type="text/tailwindcss">%s</style>
-    <link rel="icon" type="%s" href="data:%s;base64,%s">
-  </head>
-  <body>
-    <main>%s</main>
-  </body>
-</html>
-`, strings.Join(metadata, " "), strings.Join(pwaTags, " "), html.EscapeString(title), css, html.EscapeString(faviconMime), html.EscapeString(faviconMime), html.EscapeString(favicon), body)
+		<html lang="en">
+		  <!--  ___  _____  _  _  ___  ____  ____  __    __      __   ____  ____  _____  _  _   -->
+ 			<!-- / __)(  _  )( \( )/ __)(_  _)( ___)(  )  (  )    /__\ (_  _)(_  _)(  _  )( \( )  -->
+			<!--( (__  )(_)(  )  ( \__ \  )(   )__)  )(__  )(__  /(__)\  )(   _)(_  )(_)(  )  (   -->
+ 			<!-- \___)(_____)(_)\_)(___/ (__) (____)(____)(____)(__)(__)(__) (____)(_____)(_)\_)  -->
+		  <!-- Constellation -->
+		  <!-- A framework developed with Go language -->
+  		<!-- Developed by Ryann Kim Sesgundo -->
+  		<head>
+    		<meta charset="UTF-8">
+    		<meta name="viewport" content="width=device-width, initial-scale=1">
+    		%s
+    		%s
+    		<title>%s</title>
+    		<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <style type="text/tailwindcss">%s</style>
+    		<link rel="icon" type="image/*" href="data:image/svg+xml;base64,%s">
+  		</head>
+  		<body>
+    		<main>%s</main>
+  		</body>
+		</html>
+		`, strings.Join(metadata, " "), strings.Join(pwa, " "), title, stylesheet, Favicon, body)
 	return w.Write([]byte(_html))
 }

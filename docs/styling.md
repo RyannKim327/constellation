@@ -67,18 +67,9 @@ icon; see [Metadata and favicon](metadata.md) for details.
 ## Tailwind CSS
 
 The page wrapper loads the Tailwind CSS v4 browser build from
-`https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4`. The browser build is
-meant for development; compile a stylesheet for production.
-
-The wrapper always imports Tailwind for you: if `static/styles.css` does not
-already contain `@import "tailwindcss";`, it is added in front of the
-stylesheet. This matters because the browser build only adds its own import when
-the stylesheet contains no `@import` at all, so a stylesheet that imported
-anything else (a web font, for example) would otherwise generate no utility
-classes. Do not write the import as `@import("tailwindcss");`; that is not valid
-CSS and is ignored.
-
-Add any Tailwind utility class through the `Class` field of a `WebComponent`:
+`https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4`. The browser build is meant
+for development; compile a stylesheet for production. Add any Tailwind utility
+class through the `Class` field of a `WebComponent`:
 
 ```go
 elements.Div(constellation.WebComponent{
@@ -104,26 +95,6 @@ This creates utilities such as `bg-primary`, `text-primary`, and
 `border-primary`, and keeps `var(--color-primary)` available in custom CSS.
 Add more `--color-*`, `--font-*`, or `--breakpoint-*` variables to extend the
 theme.
-
-### External stylesheets and fonts
-
-`@import url("https://fonts.googleapis.com/...")` is loaded by the browser, not
-by Tailwind. The default Content-Security-Policy only allows styles from the
-current origin, so such an import is blocked and the font falls back. Either
-self-host the font under `static/` or extend the policy before `StartServer`:
-
-```go
-middleware.SetContentSecurityPolicy(
-    "default-src 'self'; " +
-        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-        "font-src 'self' data: https://fonts.gstatic.com; " +
-        "img-src 'self' data:; " +
-        "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
-)
-```
-
-See [Rendering](rendering.md#the-page-wrapper) for the default policy.
 
 Use `Class` for layout and spacing. Edit `static/styles.css` for shared
 component styles such as `.page-shell` and `.markdown`. Restart the server, or

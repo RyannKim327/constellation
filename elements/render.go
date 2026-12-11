@@ -93,12 +93,7 @@ func renderChild(child any) string {
 	switch value := child.(type) {
 	case nil:
 		return ""
-	case constellation.RawHTML:
-		return string(value)
 	case string:
-		// Retained for backwards compatibility: element helpers return strings,
-		// so nested helpers must stay raw. Do not put untrusted data here; use
-		// WebComponent.Text or constellation.RawHTML for intentional markup.
 		return value
 	case []any:
 		var builder strings.Builder
@@ -109,7 +104,7 @@ func renderChild(child any) string {
 	case []string:
 		var builder strings.Builder
 		for _, nested := range value {
-			builder.WriteString(html.EscapeString(nested))
+			builder.WriteString(nested)
 		}
 		return builder.String()
 	case fmt.Stringer:
@@ -117,11 +112,4 @@ func renderChild(child any) string {
 	default:
 		return html.EscapeString(fmt.Sprint(value))
 	}
-}
-
-// Raw marks markup as trusted HTML. Use it instead of a plain string when you
-// intentionally pass raw HTML through Children, so the trust boundary is
-// explicit and easy to audit.
-func Raw(markup string) constellation.RawHTML {
-	return constellation.RawHTML(markup)
 }

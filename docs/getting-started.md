@@ -20,9 +20,7 @@ This writes `main.go`, `static/styles.css`, `static/logo.svg`, and `.gitignore`
 (plus `go.mod` when one is missing). Use `constellation init --pwa` to also add
 `static/manifest.webmanifest`, app icons, a service worker, and a `pwa.go` file
 that serves them. Existing files are skipped; pass `--force` to overwrite them.
-Use `--no-deps` to skip the automatic `go get` and `go mod tidy` step. The
-generated service worker caches only the manifest, icons, and `/static/` assets;
-it does not cache API responses or page HTML.
+Use `--no-deps` to skip the automatic `go get` and `go mod tidy` step.
 
 ## Project layout
 
@@ -50,7 +48,7 @@ func main() {
     constellation.AddEndpoint(constellation.Endpoint{
         Path:       "/",
         Method:     constellation.GET,
-        Permission: constellation.Public,
+        Permission: constellation.Unauthenticated,
         Title:      "Home",
         Handler: constellation.HandlerSetup{
             Web: func(r *constellation.Request) string {
@@ -90,9 +88,7 @@ constellation dev
 ```
 
 It watches `.go`, `.css`, and `.md` files and serves the app on the same port.
-Set `PORT` to use a different port. The dev server binds to `127.0.0.1` by
-default; pass `--host 0.0.0.0` (or set `HOST`) only when you intentionally want
-to expose it on the network. The CLI can also be run from source with
+Set `PORT` to use a different port. The CLI can also be run from source with
 `go run github.com/RyannKim327/constellation/cmd/constellation dev`.
 
 ## Static files
@@ -134,9 +130,8 @@ self-contained binary. See [Styling](styling.md) for details.
 
 ## Metadata and favicon
 
-Add `Meta` to an endpoint for page-specific `<meta>` tags, and pass the raw image
-bytes (SVG, PNG, JPEG, GIF, WebP, BMP, or ICO) to `StartServer` so every page gets
-an embedded icon:
+Add `Meta` to an endpoint for page-specific `<meta>` tags, and pass the raw SVG
+bytes to `StartServer` so every page gets an embedded icon:
 
 ```go
 import (

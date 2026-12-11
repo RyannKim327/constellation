@@ -37,9 +37,8 @@ func serveAsset(assets fs.FS, path, file, contentType, cacheControl string) {
 	}
 
 	constellation.AddEndpoint(constellation.Endpoint{
-		Path:       path,
-		Method:     constellation.GET,
-		Permission: constellation.Public,
+		Path:   path,
+		Method: constellation.GET,
 		Handler: constellation.HandlerSetup{
 			Api: func(r *constellation.Request, w constellation.Response) {
 				w.Header().Set("Content-Type", contentType)

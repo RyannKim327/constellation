@@ -2,7 +2,6 @@ package constellation
 
 import (
 	"net/http"
-	"sync"
 
 	"github.com/RyannKim327/constellation/middleware"
 )
@@ -36,25 +35,10 @@ const (
 )
 
 const (
-	// Public endpoints are available to everyone, including anonymous users.
-	Public = middleware.Public
-	// AuthOnly endpoints require a signed-in user.
-	AuthOnly = middleware.AuthOnly
-	// AdminOnly endpoints require an authenticated and authorized user.
-	AdminOnly = middleware.AdminOnly
-
-	// Deprecated: use Public.
 	Unauthenticated = middleware.Unauthenticated
-	// Deprecated: use AuthOnly.
-	Authenticated = middleware.Authenticated
-	// Deprecated: use AdminOnly.
-	Authorized = middleware.Authorized
+	Authenticated   = middleware.Authenticated
+	Authorized      = middleware.Authorized
 )
-
-// RawHTML marks a string as trusted HTML that should be inserted without
-// escaping. Only use it for markup you generated yourself. Untrusted data
-// belongs in WebComponent.Text.
-type RawHTML string
 
 type WebComponent struct {
 	Class      string
@@ -73,28 +57,12 @@ type Endpoint struct {
 }
 
 var (
-	stateMu sync.RWMutex
-
 	Endpoints  []Endpoint
 	errorPages ErrorPages
 )
 
 func SetErrorPages(pages ErrorPages) {
-	stateMu.Lock()
 	errorPages = pages
-	stateMu.Unlock()
-}
-
-func snapshotErrorPages() ErrorPages {
-	stateMu.RLock()
-	defer stateMu.RUnlock()
-	return errorPages
-}
-
-func snapshotEndpoints() []Endpoint {
-	stateMu.RLock()
-	defer stateMu.RUnlock()
-	return append([]Endpoint(nil), Endpoints...)
 }
 
 func AddEndpoint(endpoint Endpoint) {
@@ -107,10 +75,8 @@ func AddEndpoint(endpoint Endpoint) {
 	}
 
 	if endpoint.Permission == "" {
-		endpoint.Permission = Public
+		endpoint.Permission = Unauthenticated
 	}
 
-	stateMu.Lock()
 	Endpoints = append(Endpoints, endpoint)
-	stateMu.Unlock()
 }

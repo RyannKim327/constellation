@@ -1,16 +1,12 @@
 package constellation
 
 import (
-	"bytes"
 	"encoding/base64"
 	"fmt"
 	"html"
 	"log"
-	"net"
 	"net/http"
 	"os"
-	"strings"
-	"time"
 
 	"github.com/RyannKim327/constellation/middleware"
 )
@@ -22,90 +18,11 @@ var staticDir = "static"
 // SetStaticDir sets the local directory served at /static/.
 // Set it to "" to disable automatic static file serving.
 func SetStaticDir(dir string) {
-	stateMu.Lock()
 	staticDir = dir
-	stateMu.Unlock()
 }
 
-func getStaticDir() string {
-	stateMu.RLock()
-	defer stateMu.RUnlock()
-	return staticDir
-}
-
-// SetFavicon stores an image favicon that is embedded into every rendered page.
-// SVG, PNG, JPEG, GIF, WebP, BMP, and ICO data are supported. Non-image values
-// are ignored so HTML or other file contents cannot be turned into a data-URL
-// injection.
 func SetFavicon(logo []byte) {
-	if len(logo) == 0 {
-		middleware.SetFaviconData("", "")
-		return
-	}
-
-	mediaType := imageMediaType(logo)
-	if mediaType == "" {
-		log.Println("constellation: SetFavicon ignored a value that is not a supported image")
-		return
-	}
-
-	middleware.SetFaviconData(mediaType, base64.StdEncoding.EncodeToString(logo))
-}
-
-func imageMediaType(logo []byte) string {
-	if isSVG(logo) {
-		return "image/svg+xml"
-	}
-
-	detected := http.DetectContentType(logo)
-	if strings.HasPrefix(detected, "image/") {
-		if index := strings.IndexByte(detected, ';'); index >= 0 {
-			detected = detected[:index]
-		}
-		return detected
-	}
-
-	return ""
-}
-
-func isSVG(logo []byte) bool {
-	trimmed := bytes.TrimSpace(bytes.TrimPrefix(logo, []byte{0xef, 0xbb, 0xbf}))
-	if len(trimmed) == 0 {
-		return false
-	}
-	if strings.HasPrefix(http.DetectContentType(trimmed), "text/html") {
-		return false
-	}
-
-	lower := bytes.ToLower(trimmed)
-	for {
-		switch {
-		case bytes.HasPrefix(lower, []byte("<?xml")):
-			index := bytes.Index(lower, []byte("?>"))
-			if index < 0 {
-				return false
-			}
-			lower = bytes.TrimSpace(lower[index+2:])
-		case bytes.HasPrefix(lower, []byte("<!--")):
-			index := bytes.Index(lower, []byte("-->"))
-			if index < 0 {
-				return false
-			}
-			lower = bytes.TrimSpace(lower[index+3:])
-		case bytes.HasPrefix(lower, []byte("<!doctype")):
-			index := bytes.IndexByte(lower, '>')
-			if index < 0 {
-				return false
-			}
-			lower = bytes.TrimSpace(lower[index+1:])
-		default:
-			if !bytes.HasPrefix(lower, []byte("<svg")) {
-				return false
-			}
-			rest := lower[len("<svg"):]
-			return len(rest) == 0 || rest[0] == '>' || rest[0] == '/' || rest[0] == ' ' || rest[0] == '\t' || rest[0] == '\r' || rest[0] == '\n'
-		}
-	}
+	middleware.Favicon = base64.StdEncoding.EncodeToString(logo)
 }
 
 func SetPWA(settings PWASettings) {
@@ -113,13 +30,9 @@ func SetPWA(settings PWASettings) {
 }
 
 func NewHandler(css []byte) http.Handler {
-	endpoints := snapshotEndpoints()
-	pages := snapshotErrorPages()
-	dir := getStaticDir()
-
 	serve := http.NewServeMux()
 
-	for _, endpoint := range endpoints {
+	for _, endpoint := range Endpoints {
 		method := endpoint.Method
 		if method == "" {
 			method = GET
@@ -137,7 +50,7 @@ func NewHandler(css []byte) http.Handler {
 			request := (*Request)(r)
 
 			if !middleware.AccessController(endpoint.Permission, r) {
-				handler := pages.Forbidden
+				handler := errorPages.Forbidden
 				if handler == nil {
 					handler = forbiddenPage
 				}
@@ -154,12 +67,12 @@ func NewHandler(css []byte) http.Handler {
 		})
 	}
 
-	if dir != "" {
-		serve.Handle("GET /static/", http.StripPrefix("/static/", staticHandler(dir)))
+	if staticDir != "" {
+		serve.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir(staticDir))))
 	}
 
 	serve.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		handler := pages.NotFound
+		handler := errorPages.NotFound
 		if handler == nil {
 			handler = notFoundPage
 		}
@@ -169,28 +82,6 @@ func NewHandler(css []byte) http.Handler {
 	middleware.SetStylesheet(string(css))
 
 	return serve
-}
-
-// staticHandler serves the static directory but refuses hidden path segments
-// such as .env, .git, or editor backup files.
-func staticHandler(dir string) http.Handler {
-	files := http.FileServer(http.Dir(dir))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if hasHiddenPathSegment(r.URL.Path) {
-			http.NotFound(w, r)
-			return
-		}
-		files.ServeHTTP(w, r)
-	})
-}
-
-func hasHiddenPathSegment(name string) bool {
-	for _, segment := range strings.Split(name, "/") {
-		if len(segment) > 1 && strings.HasPrefix(segment, ".") {
-			return true
-		}
-	}
-	return false
 }
 
 func StartServer(css, logo []byte) {
@@ -208,17 +99,7 @@ func StartServer(css, logo []byte) {
 		port = "8000"
 	}
 
-	server := &http.Server{
-		Addr:              net.JoinHostPort(os.Getenv("HOST"), port),
-		Handler:           serve,
-		ReadHeaderTimeout: 10 * time.Second,
-		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      60 * time.Second,
-		IdleTimeout:       120 * time.Second,
-		MaxHeaderBytes:    1 << 20,
-	}
-
-	log.Fatal(server.ListenAndServe())
+	log.Fatal(http.ListenAndServe(":"+port, serve))
 }
 
 func notFoundPage(_ *Request) string {
