@@ -6,7 +6,7 @@ result in a complete page. It has no third-party Go dependencies.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.3.2.
+Current version: v1.3.3.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `elements` for every common tag
@@ -66,13 +66,9 @@ previous server running. Use `constellation -v` to print the version.
 
 ## Navigation
 
-### Web
-
-| Path           | Description                            |
-| -------------- | -------------------------------------- |
-| `/`            | Landing page and element examples.     |
-| `/docs`        | Documentation index.                   |
-| `/docs/<slug>` | One page per Markdown file in `docs/`. |
+Constellation is a library and does not mount `/docs` or a landing page. Those
+routes belong to the application. The Markdown guides below live in
+[`docs/`](docs/) and can be read in the repository or served by your own routes.
 
 ### User documentation
 
@@ -164,8 +160,9 @@ through a component's `Class` field and theme tokens can be defined with
 
 ## Metadata and favicon
 
-Set `Endpoint.Meta` to add `<meta>` tags to one page, and pass the SVG bytes to
-`StartServer` to add an embedded icon to every page:
+Set `Endpoint.Meta` to add `<meta>` tags to one page, and pass the icon bytes
+(SVG, PNG, JPEG, GIF, WebP, BMP, or ICO) to `StartServer` to add an embedded icon
+to every page:
 
 ```go
 import (
@@ -200,7 +197,7 @@ func main() {
 }
 ```
 
-`StartServer` takes the raw SVG bytes as its second argument. See the
+`StartServer` takes the raw icon bytes as its second argument. See the
 [metadata and favicon guide](docs/metadata.md) for all metadata names, direct
 `WebPage` calls, and caveats.
 

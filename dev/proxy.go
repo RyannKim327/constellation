@@ -15,8 +15,9 @@ import (
 )
 
 const (
-	reloadPath   = "/__constellation_reload"
-	reloadScript = `<script>(function(){var s=new EventSource("` + reloadPath + `");s.addEventListener("reload",function(){location.reload()})})()</script>`
+	reloadPath    = "/__constellation_reload"
+	reloadScript  = `<script>(function(){var s=new EventSource("` + reloadPath + `");s.addEventListener("reload",function(){location.reload()})})()</script>`
+	maxInjectSize = 10 << 20 // 10 MiB
 )
 
 type reloadHub struct {
@@ -96,13 +97,34 @@ func newProxy(port string, hub *reloadHub) http.Handler {
 }
 
 func injectReloadScript(response *http.Response) error {
-	if !strings.Contains(response.Header.Get("Content-Type"), "text/html") {
+	contentType := strings.ToLower(response.Header.Get("Content-Type"))
+	if !strings.Contains(contentType, "text/html") {
+		return nil
+	}
+	// Event streams never end on their own and must be passed through
+	// untouched. Encoded bodies (for example gzip) cannot be rewritten here.
+	if strings.Contains(contentType, "text/event-stream") || response.Header.Get("Content-Encoding") != "" {
+		return nil
+	}
+	if response.Body == nil || response.StatusCode == http.StatusNoContent || response.StatusCode == http.StatusNotModified {
+		return nil
+	}
+	if response.ContentLength > maxInjectSize {
 		return nil
 	}
 
-	body, err := io.ReadAll(response.Body)
+	body, err := io.ReadAll(io.LimitReader(response.Body, maxInjectSize+1))
 	if err != nil {
 		return err
+	}
+	if len(body) > maxInjectSize {
+		// Put the bytes we already read back in front of the remaining body and
+		// leave the response unchanged.
+		response.Body = replayReadCloser{
+			Reader: io.MultiReader(bytes.NewReader(body), response.Body),
+			Closer: response.Body,
+		}
+		return nil
 	}
 	_ = response.Body.Close()
 
@@ -120,4 +142,9 @@ func injectReloadScript(response *http.Response) error {
 	response.ContentLength = int64(len(patched))
 	response.Header.Set("Content-Length", strconv.Itoa(len(patched)))
 	return nil
+}
+
+type replayReadCloser struct {
+	io.Reader
+	io.Closer
 }

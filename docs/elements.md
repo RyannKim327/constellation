@@ -18,7 +18,7 @@ type WebComponent struct {
 | ------------ | ----------------------------------------------------- |
 | `Class`      | Value for the `class` attribute.                      |
 | `Attributes` | Other attributes such as `href`, `id`, or `type`.     |
-| `Children`   | Nested elements or raw HTML strings.                  |
+| `Children`   | Nested elements or trusted HTML.                      |
 | `Text`       | Escaped text content.                                 |
 
 ## Example
@@ -41,9 +41,30 @@ page := elements.Div(constellation.WebComponent{
 
 ## Escaping and children
 
-`Text` and attribute values are HTML-escaped. Strings placed directly in
-`Children` are treated as raw HTML, which is useful for Markdown output but
-should not contain untrusted input. `fmt.Stringer` values are escaped.
+`Text` and attribute values are HTML-escaped. Use `Text` for any value that
+comes from a request, a database, or a configuration file.
+
+Strings placed directly in `Children` are treated as raw HTML. This keeps
+nested element helpers working, but it also means a plain string is a trust
+boundary: never put untrusted input in `Children`. Wrap intentional markup in
+`elements.Raw` (a `constellation.RawHTML` value) to make that choice explicit,
+and pass text through `Text` instead:
+
+```go
+elements.Div(constellation.WebComponent{
+    Children: []any{
+        elements.H1(constellation.WebComponent{Text: userTitle}), // escaped
+        elements.Raw("<p>Trusted markup</p>"),                   // inserted as-is
+    },
+})
+```
+
+`fmt.Stringer` values are escaped, and `[]string` children are treated as text
+and escaped.
+
+`Script` and `Style` insert their `Text` and `Children` without escaping. That
+is correct for script and CSS bodies, but it also makes them direct raw-HTML
+sinks. Only pass trusted content to those helpers.
 
 Void tags such as `br`, `hr`, `img`, `input`, and `meta` are rendered without a
 closing tag. Attributes are sorted by name, so output is stable.

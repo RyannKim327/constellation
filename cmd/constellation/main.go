@@ -19,7 +19,7 @@ func helpMessage() {
 	out := flag.CommandLine.Output()
 	fmt.Fprintf(out, "Usage of %s:\n\n", os.Args[0])
 	fmt.Fprintln(out, "Commands:")
-	fmt.Fprint(out, "  dev   start the hot-reload development server\n")
+	fmt.Fprint(out, "  dev   start the hot-reload development server (--host to bind)\n")
 	fmt.Fprint(out, "  init  create a starter app (use --pwa for PWA assets)\n\n")
 	fmt.Fprintln(out, "Flags:")
 	flag.PrintDefaults()
@@ -46,7 +46,7 @@ func main() {
 
 	switch command {
 	case "dev":
-		dev.Run()
+		dev.Run(flag.Args()[1:]...)
 	case "init":
 		if err := runInit(flag.Args()[1:]); err != nil {
 			log.Fatal(err)

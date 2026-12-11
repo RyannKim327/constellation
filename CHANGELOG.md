@@ -1,6 +1,26 @@
 # Changelog
 
-All notable changes to Constellation are documented here. The current version is v1.3.2.
+All notable changes to Constellation are documented here. The current version is v1.3.3.
+
+## [1.3.3] - 2026-12-11
+
+### Security
+
+- Escaped page titles, `<meta>` values, and the favicon in `middleware.WebPage`, and prevented the inline stylesheet from closing its `<style>` element early.
+- Added `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and a Content-Security-Policy to rendered pages, pinned the Tailwind browser build, and added its Subresource Integrity hash. The framework/author disclosure headers were removed.
+- Added `constellation.RawHTML` and `elements.Raw` so intentional raw markup is explicit. Plain strings in `Children` remain the compatibility path for nested element helpers; use `WebComponent.Text` for untrusted data.
+- Added `Public`, `AuthOnly`, and `AdminOnly` permission names; the previous names remain as aliases.
+- Hidden path segments such as `.env` and `.git` are now rejected by the static file route.
+- `SetFavicon` now accepts SVG, PNG, JPEG, GIF, WebP, BMP, and ICO images, detects the media type, and writes it into the favicon link. Non-image values are ignored.
+- `SendApi` sets `Content-Type: application/json` and reports encoding failures before writing a response.
+- The dev server binds to `127.0.0.1` by default (`--host`/`HOST` to change it), skips rewriting encoded or event-stream responses, and caps injected HTML responses at 10 MiB.
+- The generated service worker only caches manifest, icon, and `/static/` assets, and clears its caches on a `constellation:clear-cache` message.
+- Added request timeouts to `StartServer`.
+
+### Changed
+
+- Global framework state (`Endpoints`, error pages, static directory, stylesheet, PWA config, and favicon) is now synchronised with `sync.RWMutex`.
+- Bumped the framework version to v1.3.3.
 
 ## [1.3.2] - 2026-12-09
 

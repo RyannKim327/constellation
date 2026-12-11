@@ -39,15 +39,24 @@ WebParser(w http.ResponseWriter, meta []middleware.Metadata, title string, html 
 
 It writes the response with a `text/html` content type and these headers:
 
-| Header           | Value                          |
-| ---------------- | ------------------------------ |
-| `X-Powered-By`   | `Constellation`                |
-| `Developed-Under`| `Master Piece of Paper`        |
-| `Developed-By`   | `Ryann Kim Sesgundo`           |
+| Header                      | Value                                      |
+| --------------------------- | ------------------------------------------ |
+| `X-Content-Type-Options`    | `nosniff`                                  |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`          |
+| `X-Frame-Options`           | `DENY`                                     |
+| `Content-Security-Policy`   | Restricts scripts, styles, frames, and forms |
+
+The CSP allows inline scripts and styles because the Tailwind browser runtime and
+the PWA registration snippet need them. It is a backstop for the escaping rules
+below, not a replacement for them. Use
+`middleware.SetContentSecurityPolicy` before `StartServer` to relax or replace
+the policy; pass an empty string to omit it.
 
 It outputs the document type, `lang="en"`, the page title, `<meta>` tags from
 `meta`, the embedded CSS, the favicon link, and the handler body inside a
-`<main>` element. An empty title becomes `My Constellation App`.
+`<main>` element. The title, metadata values, and favicon are escaped, and the
+stylesheet is prevented from closing its `<style>` element early. An empty title
+becomes `My Constellation App`.
 
 ## Status codes
 
@@ -64,3 +73,9 @@ fields and the `StartServer(css, logo)` favicon setup.
 
 Handlers return strings, so raw HTML works too. Use it only with trusted or
 escaped content; the element helpers escape text and attributes for you.
+
+Error pages receive the requested URL path. `r.URL.Path` is attacker-controlled
+and `net/http` decodes percent-encoded characters, so a request such as
+`/%3Cscript%3E` arrives as `/<script>`. When showing the path, pass it through
+`WebComponent.Text` (as `status.Status404` does), never through `Children` or
+`elements.Raw`.

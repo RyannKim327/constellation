@@ -15,7 +15,7 @@ func main() {
 	constellation.AddEndpoint(constellation.Endpoint{
 		Path:       "/",
 		Method:     constellation.GET,
-		Permission: constellation.Unauthenticated,
+		Permission: constellation.Public,
 		Title:      {{ quote .Title }},
 		Handler: constellation.HandlerSetup{
 			Web: func(r *constellation.Request) string {

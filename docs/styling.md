@@ -67,8 +67,9 @@ icon; see [Metadata and favicon](metadata.md) for details.
 ## Tailwind CSS
 
 The page wrapper loads the Tailwind CSS v4 browser build from
-`https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4`. The browser build is meant
-for development; compile a stylesheet for production. Add any Tailwind utility
+`https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5` with a Subresource
+Integrity hash. The browser build is meant for development; compile a stylesheet
+for production. Add any Tailwind utility
 class through the `Class` field of a `WebComponent`:
 
 ```go
