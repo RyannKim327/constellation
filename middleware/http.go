@@ -22,9 +22,8 @@ const (
 const (
 	// tailwindVersion is pinned so the Subresource Integrity hash below stays
 	// valid. Update both constants together when upgrading the browser build.
-	tailwindVersion   = "4.3.5"
-	tailwindURL       = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@" + tailwindVersion
-	tailwindIntegrity = "sha384-7t++RelBZUKYuVklRj4VH35EUtPrDekGESbbngrE48HnxerJNvab7Fb1W+QhFvNa"
+	tailwindVersion = "4"
+	tailwindURL     = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@" + tailwindVersion
 
 	defaultContentSecurityPolicy = "default-src 'self'; " +
 		"script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
@@ -187,7 +186,7 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
     %s
     %s
     <title>%s</title>
-    <script src="%s" integrity="%s" crossorigin="anonymous"></script>
+    <script src="%s" crossorigin="anonymous"></script>
     <style type="text/tailwindcss">%s</style>
     <link rel="icon" type="%s" href="data:%s;base64,%s">
   </head>
@@ -195,6 +194,6 @@ func WebPage(w http.ResponseWriter, meta []Metadata, status int, title string, b
     <main>%s</main>
   </body>
 </html>
-`, strings.Join(metadata, " "), strings.Join(pwaTags, " "), html.EscapeString(title), tailwindURL, tailwindIntegrity, css, html.EscapeString(faviconMime), html.EscapeString(faviconMime), html.EscapeString(favicon), body)
+`, strings.Join(metadata, " "), strings.Join(pwaTags, " "), html.EscapeString(title), tailwindURL, css, html.EscapeString(faviconMime), html.EscapeString(faviconMime), html.EscapeString(favicon), body)
 	return w.Write([]byte(_html))
 }
