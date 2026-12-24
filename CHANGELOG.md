@@ -1,6 +1,23 @@
 # Changelog
 
-All notable changes to Constellation are documented here. The current version is v1.3.2.
+All notable changes to Constellation are documented here. The current version is v1.5.0.
+
+## [1.5.0] - 2026-12-24
+
+Supersedes the published v1.4.0 release, which had bugs and should not be used.
+
+### Added
+
+- `constellation.SetDatabase(dsn)`, `constellation.Database()`, `constellation.RegisterModel(...)`, and `constellation.Models()` in the root package.
+- `constellation migrate` in `cmd/constellation` creates and updates tables from Go structs tagged with `constellation:"..."`, reading `SetDatabase` and models from Go source via `go/ast` without executing `main`. Supports SQLite, PostgreSQL (including Neon, Supabase, Aiven), and MySQL (including hosted URLs with TLS), plus extra `.sql` migration files, `--dry-run`, and additive `ALTER TABLE` migrations.
+- `db/` package with an ORM-style query API: `db.Open`, `db.OpenDSN`, `db.Insert`, `db.Select[T]` (`Columns`, `Where`, `OrderBy`, `Limit`, `Offset`, `All`, `First`), `db.Update[T]` (`Set`, `SetMap`, `SetStruct`, `Where`, `AllRows`, `Exec`), `db.Delete[T]`, `SQL()`, and `QuoteIdent`. It shares pure-Go SQLite, pgx, and MySQL driver resolution with the CLI.
+- `schema/` package for model tag parsing, type inference, and dialect-specific SQL generation.
+- [Database migrations](docs/migrations.md) and [Querying the database](docs/querying.md) guides.
+
+### Changed
+
+- Moved CLI flag parsing into `main()` so `cmd/constellation` can be tested.
+- Bumped the framework version to v1.5.0. The framework core remains dependency-free; `db/` and the CLI use pure-Go SQL drivers.
 
 ## [1.3.2] - 2026-12-09
 

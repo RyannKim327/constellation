@@ -45,6 +45,28 @@ headers, the title, `<meta>` tags, the embedded CSS, and the favicon data URL.
 
 Each helper in the other files is a thin `render("tag", element)` call.
 
+## Migrations
+
+`database.go` holds `SetDatabase` and the runtime model registry; `schema/`
+converts Go structs into SQL for SQLite, PostgreSQL, and MySQL using either
+reflection (`ParseStruct`) or `go/ast` (`ParseASTStruct`). `constellation migrate`
+in `cmd/constellation` parses the project's Go files to find
+`constellation.SetDatabase(...)`, tagged structs, `TableName()` methods, and
+`RegisterModel` calls without executing `main`. It resolves the driver from the
+DSN, generates `CREATE TABLE`/index statements (plus additive `ALTER TABLE`
+statements for new fields), and runs each migration and its row in the
+`migrations` tracking table inside a transaction. Only the CLI imports the
+pure-Go SQLite, pgx, and MySQL drivers through `db.Resolve`; the framework core
+stays free of third-party dependencies.
+
+The `db/` package shares `db.Resolve` and opens `*db.DB` (embedding `*sql.DB`)
+from `constellation.Database()`. Generic functions `db.Select[T]`,
+`db.Insert`, `db.Update[T]`, and `db.Delete[T]` build parameterized SQL from
+cached `schema.Model` metadata: WHERE expressions use `?` placeholders that are
+rebound to `$N` on PostgreSQL, identifiers are quoted per dialect, and rows are
+mapped back into structs by column name. `db/` owns the pure-Go drivers so
+applications do not register them manually.
+
 ## Documentation pages
 
 `main.go` embeds `docs/` with `go:embed docs` and passes the `embed.FS` to

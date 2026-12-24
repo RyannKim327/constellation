@@ -19,14 +19,11 @@ func helpMessage() {
 	out := flag.CommandLine.Output()
 	fmt.Fprintf(out, "Usage of %s:\n\n", os.Args[0])
 	fmt.Fprintln(out, "Commands:")
-	fmt.Fprint(out, "  dev   start the hot-reload development server\n")
-	fmt.Fprint(out, "  init  create a starter app (use --pwa for PWA assets)\n\n")
+	fmt.Fprint(out, "  dev     start the hot-reload development server\n")
+	fmt.Fprint(out, "  init    create a starter app (use --pwa for PWA assets)\n")
+	fmt.Fprint(out, "  migrate create/update tables from model structs and .sql files\n\n")
 	fmt.Fprintln(out, "Flags:")
 	flag.PrintDefaults()
-}
-
-func init() {
-	parseFlag(os.Args[1:])
 }
 
 func parseFlag(args []string) {
@@ -39,6 +36,8 @@ func parseFlag(args []string) {
 }
 
 func main() {
+	parseFlag(os.Args[1:])
+
 	if showVersion {
 		fmt.Printf("constellation %s\n", constellation.Version)
 		return
@@ -53,6 +52,10 @@ func main() {
 		}
 	case "help", "":
 		helpMessage()
+	case "migrate":
+		if err := runMigrate(flag.Args()[1:]); err != nil {
+			log.Fatal(err)
+		}
 	default:
 		log.Fatalf("unknown command: %s", command)
 	}

@@ -2,16 +2,20 @@
 
 Constellation is a small web framework for Go built with the standard library.
 You register endpoints, return HTML from a handler, and the framework wraps the
-result in a complete page. It has no third-party Go dependencies.
+result in a complete page. The framework core has no third-party Go
+dependencies; the `db` package and CLI use pure-Go drivers for SQLite,
+PostgreSQL, and MySQL.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.3.2.
+Current version: v1.5.0.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `elements` for every common tag
 - Server-rendered pages with Tailwind CSS utilities
 - Per-page `<meta>` tags and an embedded favicon
+- Model-based database migrations from Go structs (`constellation migrate`)
+- ORM-style queries (`db.Select`, `db.Insert`, `db.Update`, `db.Delete`)
 - Markdown documentation embedded into the binary and served at `/docs`
 
 ## Requirements
@@ -84,6 +88,8 @@ previous server running. Use `constellation -v` to print the version.
 - [Metadata and favicon](docs/metadata.md)
 - [Static files](docs/static.md)
 - [Styling](docs/styling.md)
+- [Database migrations](docs/migrations.md)
+- [Querying the database](docs/querying.md)
 
 ### Contributing
 
@@ -97,8 +103,11 @@ previous server running. Use `constellation -v` to print the version.
 
 ```text
 constellation.go         server startup and route registration
+database.go              SetDatabase and model registration
 interface.go             Endpoint, WebComponent, methods, permissions
-cmd/constellation/       CLI with the `init` and `dev` subcommands
+db/                      query API and pure-Go SQL drivers
+schema/                  model tags and SQL generation
+cmd/constellation/       CLI with `init`, `dev`, and `migrate` subcommands
 dev/                     hot-reload implementation used by the CLI
 middleware/              HTML page wrapper and response headers
 elements/                HTML element helpers
@@ -203,6 +212,48 @@ func main() {
 `StartServer` takes the raw SVG bytes as its second argument. See the
 [metadata and favicon guide](docs/metadata.md) for all metadata names, direct
 `WebPage` calls, and caveats.
+
+## Database migrations
+
+Define models as Go structs with `constellation` tags and set the database in
+`main`:
+
+```go
+type User struct {
+    ID    int64  `constellation:"pk,auto"`
+    Name  string `constellation:"varchar(120),not null"`
+    Email string `constellation:"varchar(255),unique,not null"`
+}
+
+func main() {
+    constellation.SetDatabase("database.sqlite")
+    // ... register endpoints ...
+    constellation.StartServer(css, logo)
+}
+```
+
+Then run `constellation migrate` from your project root. It reads `SetDatabase`
+and the tagged structs from your Go source without starting the server, creates
+or updates the tables, and records applied migrations in a `migrations` table.
+SQLite, PostgreSQL (`postgres://`), and MySQL (`mysql://`) are supported,
+including hosted providers such as Neon, Supabase, and Aiven. See the
+[migrations guide](docs/migrations.md) for tag options, `--dry-run`, and `.sql`
+migration files.
+
+To query the same models from your handlers, import
+`github.com/RyannKim327/constellation/db` and call `db.Open()`:
+
+```go
+conn, _ := db.Open()
+user := User{Name: "Alice", Email: "alice@example.com"}
+_ = db.Insert(conn, &user)
+
+users, _ := db.Select[User](conn).Where("name = ?", "Alice").All()
+_, _ = db.Update[User](conn).Set("name", "Alicia").Where("id = ?", user.ID).Exec()
+_, _ = db.Delete[User](conn).Where("id = ?", user.ID).Exec()
+```
+
+See the [querying guide](docs/querying.md) for all builders and raw SQL helpers.
 
 ## Development checks
 

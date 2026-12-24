@@ -27,7 +27,10 @@ Use `--no-deps` to skip the automatic `go get` and `go mod tidy` step.
 ```text
 constellation.go         server startup
 interface.go             Endpoint, WebComponent, and constants
-cmd/constellation/       CLI with the `init` and `dev` subcommands
+cmd/constellation/       CLI with `init`, `dev`, and `migrate` subcommands
+database.go              SetDatabase and model registration
+db/                      query API and SQL drivers
+schema/                  model tags and SQL generation
 middleware/http.go       HTML page wrapper
 elements/                HTML element helpers
 dev/                     hot-reload implementation used by the CLI
@@ -168,3 +171,46 @@ func main() {
 
 The favicon appears on every rendered page; metadata applies only to the
 endpoint that sets it. See [Metadata and favicon](metadata.md) for the full API.
+
+## Database migrations
+
+Set a database in `main` and declare tables as Go structs with `constellation`
+tags:
+
+```go
+type User struct {
+    ID    int64  `constellation:"pk,auto"`
+    Email string `constellation:"varchar(255),unique,not null"`
+}
+
+func main() {
+    constellation.SetDatabase("database.sqlite")
+    // ... register endpoints ...
+    constellation.StartServer(css, logo)
+}
+```
+
+Running `constellation migrate` reads the setting and models from your Go source
+without executing `main`, then creates or updates the tables. Use `--dry-run` to
+preview the SQL. See [Database migrations](migrations.md) for all tag options,
+supported databases, and custom `.sql` migrations.
+
+To insert and query rows from your handlers, open the configured database with
+`db.Open()`:
+
+```go
+import "github.com/RyannKim327/constellation/db"
+
+conn, err := db.Open()
+if err != nil {
+    log.Fatal(err)
+}
+defer conn.Close()
+
+user := User{Name: "Alice", Email: "alice@example.com"}
+err = db.Insert(conn, &user)
+users, err := db.Select[User](conn).Where("name = ?", "Alice").All()
+```
+
+The builders also include `db.Update[User]` and `db.Delete[User]`. See
+[Querying the database](querying.md) for details.
