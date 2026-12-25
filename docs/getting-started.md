@@ -20,16 +20,17 @@ This writes `main.go`, `static/styles.css`, `static/logo.svg`, and `.gitignore`
 (plus `go.mod` when one is missing). Use `constellation init --pwa` to also add
 `static/manifest.webmanifest`, app icons, a service worker, and a `pwa.go` file
 that serves them. Existing files are skipped; pass `--force` to overwrite them.
-Use `--no-deps` to skip the automatic `go get` and `go mod tidy` step. The
-generated service worker caches only the manifest, icons, and `/static/` assets;
-it does not cache API responses or page HTML.
+Use `--no-deps` to skip the automatic `go get` and `go mod tidy` step.
 
 ## Project layout
 
 ```text
 constellation.go         server startup
 interface.go             Endpoint, WebComponent, and constants
-cmd/constellation/       CLI with the `init` and `dev` subcommands
+cmd/constellation/       CLI with `init`, `dev`, and `migrate` subcommands
+database.go              SetDatabase and model registration
+db/                      query API and SQL drivers
+schema/                  model tags and SQL generation
 middleware/http.go       HTML page wrapper
 elements/                HTML element helpers
 dev/                     hot-reload implementation used by the CLI
@@ -50,7 +51,7 @@ func main() {
     constellation.AddEndpoint(constellation.Endpoint{
         Path:       "/",
         Method:     constellation.GET,
-        Permission: constellation.Public,
+        Permission: constellation.Unauthenticated,
         Title:      "Home",
         Handler: constellation.HandlerSetup{
             Web: func(r *constellation.Request) string {
@@ -90,9 +91,7 @@ constellation dev
 ```
 
 It watches `.go`, `.css`, and `.md` files and serves the app on the same port.
-Set `PORT` to use a different port. The dev server binds to `127.0.0.1` by
-default; pass `--host 0.0.0.0` (or set `HOST`) only when you intentionally want
-to expose it on the network. The CLI can also be run from source with
+Set `PORT` to use a different port. The CLI can also be run from source with
 `go run github.com/RyannKim327/constellation/cmd/constellation dev`.
 
 ## Static files
@@ -134,9 +133,8 @@ self-contained binary. See [Styling](styling.md) for details.
 
 ## Metadata and favicon
 
-Add `Meta` to an endpoint for page-specific `<meta>` tags, and pass the raw image
-bytes (SVG, PNG, JPEG, GIF, WebP, BMP, or ICO) to `StartServer` so every page gets
-an embedded icon:
+Add `Meta` to an endpoint for page-specific `<meta>` tags, and pass the raw SVG
+bytes to `StartServer` so every page gets an embedded icon:
 
 ```go
 import (
@@ -173,3 +171,46 @@ func main() {
 
 The favicon appears on every rendered page; metadata applies only to the
 endpoint that sets it. See [Metadata and favicon](metadata.md) for the full API.
+
+## Database migrations
+
+Set a database in `main` and declare tables as Go structs with `constellation`
+tags:
+
+```go
+type User struct {
+    ID    int64  `constellation:"pk,auto"`
+    Email string `constellation:"varchar(255),unique,not null"`
+}
+
+func main() {
+    constellation.SetDatabase("database.sqlite")
+    // ... register endpoints ...
+    constellation.StartServer(css, logo)
+}
+```
+
+Running `constellation migrate` reads the setting and models from your Go source
+without executing `main`, then creates or updates the tables. Use `--dry-run` to
+preview the SQL. See [Database migrations](migrations.md) for all tag options,
+supported databases, and custom `.sql` migrations.
+
+To insert and query rows from your handlers, open the configured database with
+`db.Open()`:
+
+```go
+import "github.com/RyannKim327/constellation/db"
+
+conn, err := db.Open()
+if err != nil {
+    log.Fatal(err)
+}
+defer conn.Close()
+
+user := User{Name: "Alice", Email: "alice@example.com"}
+err = db.Insert(conn, &user)
+users, err := db.Select[User](conn).Where("name = ?", "Alice").All()
+```
+
+The builders also include `db.Update[User]` and `db.Delete[User]`. See
+[Querying the database](querying.md) for details.

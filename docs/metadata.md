@@ -61,16 +61,16 @@ constellation.AddEndpoint(constellation.Endpoint{
 The default `<meta charset="UTF-8">` and viewport tags are always present.
 Metadata is only used for the endpoint that declares it: the built-in docs,
 403, and 404 pages pass an empty slice, and API endpoints skip the HTML wrapper
-entirely. `Name`, `Content`, `Charset`, and the page `Title` are escaped by the
-page wrapper, so untrusted values are safe to pass in.
+entirely. Values are
+inserted into the document as-is, so escape untrusted strings with
+`html.EscapeString` before placing them in `Name`, `Content`, or `Charset`.
 
 ## Favicon
 
 `StartServer` stores one icon for every rendered page, including the
-documentation and error pages. It accepts SVG, PNG, JPEG, GIF, WebP, BMP, and
-ICO bytes; the framework base64-encodes them into a data URL and writes the
-detected media type. The icon is embedded in the binary, so there is no extra
-file request at runtime. Values that are not recognised images are ignored.
+documentation and error pages. It expects the raw SVG bytes; the framework
+base64-encodes them into a data URL. The icon is embedded in the binary, so there
+is no extra file request at runtime:
 
 ```go
 import (
@@ -92,10 +92,11 @@ func main() {
 }
 ```
 
-Pass non-empty image bytes to `StartServer`. For example, an SVG produces
-`<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,...">`,
-while a PNG produces the same link with `image/png`. Without a call, the link is
-emitted with an empty data URL.
+Pass non-empty SVG bytes to `StartServer`. The
+generated tag is
+`<link rel="icon" type="image/*" href="data:image/svg+xml;base64,...">`, so the
+data should be an SVG file. Without a call, the link is emitted with an empty
+data URL.
 
 ## PWA manifest and service worker
 
@@ -111,10 +112,7 @@ constellation.SetPWA(constellation.PWASettings{
 ```
 
 Each field is optional. `constellation init --pwa` generates a starter app with
-this call, a manifest, PNG icons, and a service worker already wired up. The
-generated worker caches only the manifest, icons, and `/static/` assets, never
-API responses or page HTML. To clear its caches after logout, post
-`{ type: "constellation:clear-cache" }` to the active worker.
+this call, a manifest, PNG icons, and a service worker already wired up.
 
 ## Direct page writing
 

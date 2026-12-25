@@ -105,9 +105,7 @@ fingerprinted assets.
 ## Things to keep in mind
 
 - Everything inside the static directory is publicly readable. Do not put
-  secrets, configuration files, or source files there. Hidden path segments
-  (names beginning with `.`, such as `.env` or `.git`) are rejected with `404`,
-  but that is a safety net rather than permission control.
+  secrets, configuration files, or source files there.
 - Directory listings are enabled by the standard file server. If that is not
   wanted, serve an `embed.FS` or wrap the handler to reject directory requests.
 - The directory is resolved from the process working directory. Run the server
