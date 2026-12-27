@@ -92,7 +92,7 @@ func buildInsert[T any](conn *DB, model *T) (string, []any, reflect.Value, error
 		builder.WriteString(") VALUES (")
 		placeholders := make([]string, len(args))
 		for i := range args {
-			placeholders[i] = placeholder(conn.Dialect, i+1)
+			placeholders[i] = Placeholder(conn.Dialect, i+1)
 		}
 		builder.WriteString(strings.Join(placeholders, ", "))
 		builder.WriteString(")")

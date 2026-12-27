@@ -18,7 +18,7 @@ type migrationStep struct {
 }
 
 func migrateDatabase(db *sql.DB, info projectInfo, target dbpkg.Target, dryRun bool) error {
-	if err := ensureMigrationsTable(db, dryRun); err != nil {
+	if err := ensureMigrationsTable(db, target.Dialect, dryRun); err != nil {
 		return err
 	}
 
@@ -56,7 +56,7 @@ func migrateDatabase(db *sql.DB, info projectInfo, target dbpkg.Target, dryRun b
 			fmt.Println()
 			continue
 		}
-		if err := applyStep(db, step); err != nil {
+		if err := applyStep(db, step, target.Dialect); err != nil {
 			return err
 		}
 		fmt.Println("Migrated:", step.Name)
@@ -65,16 +65,21 @@ func migrateDatabase(db *sql.DB, info projectInfo, target dbpkg.Target, dryRun b
 	return nil
 }
 
-func ensureMigrationsTable(db *sql.DB, dryRun bool) error {
+func ensureMigrationsTable(db *sql.DB, dialect schema.Dialect, dryRun bool) error {
 	if dryRun {
 		return nil
 	}
-	_, err := db.Exec(`
+	// MySQL does not allow a bare TEXT column in a primary key.
+	nameType := "TEXT"
+	if dialect == schema.MySQL {
+		nameType = "VARCHAR(255)"
+	}
+	_, err := db.Exec(fmt.Sprintf(`
 		CREATE TABLE IF NOT EXISTS migrations (
-			name TEXT PRIMARY KEY,
+			name %s PRIMARY KEY,
 			executed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		)
-	`)
+	`, nameType))
 	return err
 }
 
@@ -180,7 +185,11 @@ func buildAlterSteps(db *sql.DB, info projectInfo, target dbpkg.Target, dryRun b
 	return steps, nil
 }
 
-func applyStep(db *sql.DB, step migrationStep) error {
+func migrationsInsertQuery(dialect schema.Dialect) string {
+	return "INSERT INTO migrations (name) VALUES (" + dbpkg.Placeholder(dialect, 1) + ")"
+}
+
+func applyStep(db *sql.DB, step migrationStep, dialect schema.Dialect) error {
 	tx, err := db.Begin()
 	if err != nil {
 		return err
@@ -192,8 +201,8 @@ func applyStep(db *sql.DB, step migrationStep) error {
 			return fmt.Errorf("migration failed (%s): %w", step.Name, err)
 		}
 	}
-	if _, err := tx.Exec("INSERT INTO migrations (name) VALUES (?)", step.Name); err != nil {
-		return err
+	if _, err := tx.Exec(migrationsInsertQuery(dialect), step.Name); err != nil {
+		return fmt.Errorf("record migration %s: %w", step.Name, err)
 	}
 	return tx.Commit()
 }

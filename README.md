@@ -8,7 +8,7 @@ PostgreSQL, and MySQL.
 
 Developed by Ryann Kim Sesgundo with Opencode Big Pickle.
 
-Current version: v1.5.0.
+Current version: v1.5.1.
 
 - Declarative routes with `constellation.Endpoint`
 - HTML helpers in `elements` for every common tag

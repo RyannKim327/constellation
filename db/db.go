@@ -142,7 +142,9 @@ func rebind(dialect schema.Dialect, query string) string {
 	return out.String()
 }
 
-func placeholder(dialect schema.Dialect, index int) string {
+// Placeholder returns the bind parameter placeholder for the given dialect at
+// the 1-based index (e.g. "$1" for PostgreSQL, "?" for SQLite and MySQL).
+func Placeholder(dialect schema.Dialect, index int) string {
 	if dialect == schema.Postgres {
 		return fmt.Sprintf("$%d", index)
 	}

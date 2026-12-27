@@ -1,6 +1,22 @@
 # Changelog
 
-All notable changes to Constellation are documented here. The current version is v1.5.0.
+All notable changes to Constellation are documented here. The current version is v1.5.1.
+
+## [1.5.1] - 2026-12-27
+
+### Fixed
+
+- `constellation migrate` now uses a dialect-aware placeholder when recording applied migrations (`$1` on PostgreSQL, `?` on SQLite/MySQL). The hardcoded `?` caused `ERROR: syntax error at or near ")" (SQLSTATE 42601)` on PostgreSQL after the migration SQL itself had run.
+- The `migrations` tracking table uses `VARCHAR(255)` for `name` on MySQL, where a bare `TEXT` column cannot be part of a primary key.
+
+### Added
+
+- Exported `db.Placeholder` for dialect-specific bind parameter placeholders, with unit tests.
+
+### Changed
+
+- `constellation init` now ignores `.env` in the generated `.gitignore`.
+- Bumped the framework version to v1.5.1.
 
 ## [1.5.0] - 2026-12-24
 
